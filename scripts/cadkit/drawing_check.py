@@ -755,9 +755,31 @@ class Checker:
     def text_box(self, t: dict):
         if "box" not in t:
             from ezdxf import bbox
-            ext = bbox.extents([t["entity"]], cache=self._bbox_cache)
+            # DXF 声明的 ISO 字体（isocpeur）本机没装时，出图渲染用替代字体（osifont），量字宽也要用同一种，
+            # 否则 ezdxf 的回退字体偏宽，会把标题栏里的长名称误报成出框（2026-12-12 实测）
+            st = t["entity"].doc.styles.get(t["entity"].dxf.get("style", "Standard")) if t["entity"].doc else None
+            sub = self._font_sub(st.dxf.get("font", "") if st is not None else "")
+            old = st.dxf.font if sub else None
+            if sub:
+                st.dxf.font = sub
+            try:
+                ext = bbox.extents([t["entity"]], cache=self._bbox_cache)
+            finally:
+                if sub:
+                    st.dxf.font = old
             t["box"] = (ext.extmin.x, ext.extmin.y, ext.extmax.x, ext.extmax.y) if ext.has_data else None
         return t["box"]
+
+    def _font_sub(self, font: str) -> str | None:
+        """约定的 ISO 拉丁字体没装时，返回出图渲染实际用的替代字体；装了或不是约定字体时返回 None。"""
+        from ezdxf.fonts import fonts
+        from .drawing import CONVENTION, _register_user_fonts
+        if not font or font.lower() not in {f.lower() for f in CONVENTION["fonts"]["latin"]}:
+            return None
+        _register_user_fonts()
+        if fonts.font_manager.has_font(font):
+            return None
+        return next((alt for alt in CONVENTION["latin_render_chain"] if fonts.font_manager.has_font(alt)), None)
 
     def in_cell_zone(self, t: dict) -> bool:
         """文字在标题栏内，或被四条格线紧紧围住（明细栏、孔表等表格的单元格）。"""
