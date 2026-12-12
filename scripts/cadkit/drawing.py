@@ -47,7 +47,6 @@ for _s in (sys.stdout, sys.stderr):
 TOOL = "drawing.save"
 # 工程约定（标准没规定、软件需要的值；不是标准数值）
 CONVENTION = {
-    "dimexo": 0.8,            # 尺寸界线起点离轮廓的间隙
     "dimgap": 0.8,            # 尺寸数字与尺寸线的间隙
     "decimals": 2,            # 小数位规则（全图统一）：数值保留到 0.01，末尾的 0 不写（尺寸 dimzin=8；文字用 num()）
     "angle_decimals": 2,
@@ -66,14 +65,18 @@ CONVENTION = {
     "wave_len": 8.0,          # 波浪线波长（图上 mm）
     "square_gap": 0.15,       # □ 符号与数字的间隙（字高的倍数）
     "default_material": "unknown",  # 剖面材料类别：metal / nonmetal / unknown（未定时画通用剖面线，XDATA 写 unknown）
-    "arrow_block": "CADKIT_GB_ARROW",
+    "arrow_block": "CADKIT_ARROW",
     "fonts": {                # 字体文件候选（按顺序找本机有的；都没有就写第一个，DXF 在 CAD 里按名字找）
         "cjk": ["simfang.ttf", "FangSong.ttf", "STFANGSO.TTF", "gbcbig.shx"],
         "latin": ["isocpeur.ttf", "isocp.ttf", "isocteur.ttf", "gbenor.shx"],
     },
     "fallback_fonts": {"cjk": "msyh.ttc", "latin": "arial.ttf"},
-    # 渲染 PNG / PDF 时数字字母字体的备选顺序（DXF 样式里仍写 isocpeur.ttf）：有 isocpeur 用它，否则 osifont，再没有才 Arial
+    # 渲染 PNG / PDF 时字体备选顺序（DXF 样式里仍写标准字体名）
     "latin_render_chain": ["isocpeur.ttf", "osifont-lgpl3fe.ttf", "arial.ttf"],
+    "cjk_render_chain": [
+        "simfang.ttf", "FangSong.ttf", "STFANGSO.TTF",
+        "NotoSerifCJK-Regular.ttc", "NotoSansCJK-Regular.ttc", "DroidSansFallbackFull.ttf", "msyh.ttc",
+    ],
     "user_font_dir": "~/.ai-design-studio/fonts",
     # 符号（标准没给数值的部分，工程约定；有数值的从规则包读）
     "datum_tri_factor": 1.4,   # 基准三角形边长 = 此值 × 字高 h（GB/T 4458 系列课件未给定值）
@@ -163,6 +166,7 @@ class Spec:
         self.arrow = float(ar["min_length_factor"]) * self.thick
         self.arrow_halfw = float(ar.get("width_factor", 1)) * self.thick / 2  # 箭头宽 = d（粗线宽）
         self.ext_beyond = float(pk.value("dimension.extension_line")["beyond"])
+        self.ext_start_gap = float(pk.value("dimension.extension_line").get("start_gap", 0.0))  # 界线起点离轮廓的间隙
         at = pk.value("dimension.angle_text")
         self.angle_rot = float(at["text_rotation"])
         self.angle_vars = dict(at.get("dim_vars") or {})
@@ -276,11 +280,17 @@ def _render_fonts(doc):
     """只改内存里的文档：DXF 样式字体本机没有时，换成渲染备选链里第一个有的（文件里的字体名不动）。"""
     from ezdxf.fonts import fonts
     _register_user_fonts()
-    names = {f.lower() for f in CONVENTION["fonts"]["latin"]}
+    latin_names = {f.lower() for f in CONVENTION["fonts"]["latin"]}
+    cjk_names = {f.lower() for f in CONVENTION["fonts"]["cjk"]}
     for st in doc.styles:
         f = st.dxf.get("font", "") or ""
-        if f.lower() in names and not fonts.font_manager.has_font(f):
+        if f.lower() in latin_names and not fonts.font_manager.has_font(f):
             for alt in CONVENTION["latin_render_chain"]:
+                if fonts.font_manager.has_font(alt):
+                    st.dxf.font = alt
+                    break
+        elif f.lower() in cjk_names and not fonts.font_manager.has_font(f):
+            for alt in CONVENTION["cjk_render_chain"]:
                 if fonts.font_manager.has_font(alt):
                     st.dxf.font = alt
                     break
@@ -1066,7 +1076,7 @@ class Page:
 
     def dimvars(self):
         sp = self.dw.spec
-        return {"dimtxt": sp.h_dim, "dimasz": sp.arrow, "dimexo": CONVENTION["dimexo"], "dimexe": sp.ext_beyond,
+        return {"dimtxt": sp.h_dim, "dimasz": sp.arrow, "dimexo": sp.ext_start_gap, "dimexe": sp.ext_beyond,
                 "dimgap": CONVENTION["dimgap"], "dimdec": CONVENTION["decimals"], "dimzin": 8,
                 "dimadec": CONVENTION["angle_decimals"], "dimtad": 1, "dimtih": 0, "dimtoh": 0, "dimtxsty": self.st_num,
                 "dimclrd": 256, "dimclre": 256, "dimclrt": 256,
@@ -1554,14 +1564,17 @@ class Page:
         return min(cands, key=lambda n: abs(length / n - CONVENTION["zone_length"])) if cands else 2
 
     def title_block(self):
-        """标题栏：位置、外形、四个区的格子尺寸和栏目全部来自规则包（title_block.*）。没人签的栏留空。"""
+        """标题栏：按规则包 title_block.zone_layout.style 分派（gb 或 iso7200）。没人签的栏留空。"""
         sp, d = self.dw.spec, self.dw
+        lay = sp.tb_layout
+        if lay.get("style") == "iso7200":
+            self._title_block_iso7200()
+            return
         m = self.msp
         thick, thin = self.L("thick"), self.L("thin")
         x1, y0 = sp.frame[2], sp.frame[1]
         tx, ty, tw, th, rh = x1 - sp.tb_w, y0, sp.tb_w, sp.tb_h, sp.tb_row
         top = ty + th
-        lay = sp.tb_layout
         m.add_lwpolyline([(tx, ty), (x1, ty), (x1, top), (tx, top)], close=True, dxfattribs={"layer": thick})
         chg, sgn, oth, nam = lay["change_zone"], lay["sign_zone"], lay["other_zone"], lay["name_zone"]
         cw, sw, ow = float(chg["width"]), float(sgn["width"]), float(oth["width"])
@@ -1665,6 +1678,93 @@ class Page:
         self.cell_text(f"图号 {meta.get('图号', '')}", xn, code_y, x1, yd, sp.h_dim, what="标题栏")
         self.projection_symbol((xn + x1) / 2, (ty + code_y) / 2, sp.h_dim)
 
+    def _title_block_iso7200(self):
+        """ISO 7200 标题栏版式：按规则包 title_block.zone_layout 排成三列四行（宽 180×高 36）；更改记录排在标题栏上方。"""
+        sp, d = self.dw.spec, self.dw
+        m = self.msp
+        thick, thin = self.L("thick"), self.L("thin")
+        x1, y0 = sp.frame[2], sp.frame[1]
+        tx, ty, tw, th, rh = x1 - sp.tb_w, y0, sp.tb_w, sp.tb_h, sp.tb_row
+        top = ty + th
+        lay = sp.tb_layout
+        cols = [float(c) for c in lay["columns"]]
+        c0, c1, c2 = tx, tx + cols[0], tx + cols[0] + cols[1]
+        lw = float(lay.get("label_width", 18))
+        rw = float(lay.get("rev_width", 24))
+
+        # 外框粗实线，内部格线细实线
+        m.add_lwpolyline([(tx, ty), (x1, ty), (x1, top), (tx, top)], close=True, dxfattribs={"layer": thick})
+        m.add_line((c1, ty), (c1, top), dxfattribs={"layer": thin})
+        m.add_line((c2, ty), (c2, top), dxfattribs={"layer": thin})
+
+        # 左列（编制 / 批准 / 材料 / 比例）：4 行，每行左侧栏目名、右侧值
+        meta = d.meta
+        today = meta.get("日期", time.strftime("%Y.%m.%d"))
+        main_scale = self.scales[0] if self.scales else meta.get("比例", "")
+        left_rows = [
+            ("编制", meta.get("设计", "")),
+            ("批准", meta.get("批准", meta.get("审核", ""))),
+            ("材料", meta.get("材料", "")),
+            ("比例", main_scale),
+        ]
+        for i in range(1, 4):
+            yy = top - i * rh
+            m.add_line((c0, yy), (c1, yy), dxfattribs={"layer": thin})
+        m.add_line((c0 + lw, ty), (c0 + lw, top), dxfattribs={"layer": thin})
+        for i, (lab, val) in enumerate(left_rows):
+            yb = top - (i + 1) * rh
+            ya = top - i * rh
+            self.cell_text(lab, c0, yb, c0 + lw, ya, sp.h_dim, what="标题栏")
+            self.cell_text(val, c0 + lw, yb, c1, ya, sp.h_dim, what="标题栏")
+
+        # 中列（法定所有者 / 图样标题[占2行] / 版本 + 签发日期）
+        y_r1 = top - rh
+        y_r3 = ty + rh
+        m.add_line((c1, y_r1), (c2, y_r1), dxfattribs={"layer": thin})
+        m.add_line((c1, y_r3), (c2, y_r3), dxfattribs={"layer": thin})
+        owner = meta.get("单位", meta.get("所有者", ""))
+        self.cell_text(f"所有者：{owner}" if owner else "所有者", c1, y_r1, c2, top, sp.h_dim, what="标题栏")
+        self.cell_text(d.name, c1, y_r3, c2, y_r1, sp.h_cjk, what="标题栏")
+        rev = meta.get("版本", "") or (str(d.changes[-1].get("标记", "")) if d.changes else "-")
+        m.add_line((c1 + rw, ty), (c1 + rw, y_r3), dxfattribs={"layer": thin})
+        self.cell_text(f"版本 {rev}", c1, ty, c1 + rw, y_r3, sp.h_dim, what="标题栏")
+        self.cell_text(f"日期 {today}", c1 + rw, ty, c2, y_r3, sp.h_dim, what="标题栏")
+
+        # 右列（标识号 / 投影符号[占2行] / 页次）
+        m.add_line((c2, y_r1), (x1, y_r1), dxfattribs={"layer": thin})
+        m.add_line((c2, y_r3), (x1, y_r3), dxfattribs={"layer": thin})
+        self.cell_text(f"图号 {meta.get('图号', '')}", c2, y_r1, x1, top, sp.h_dim, what="标题栏")
+        self.projection_symbol((c2 + x1) / 2, (y_r3 + y_r1) / 2, sp.h_dim)
+        mid_r = (c2 + x1) / 2
+        m.add_line((mid_r, ty), (mid_r, y_r3), dxfattribs={"layer": thin})
+        self.cell_text(f"共 {len(d.pages)} 张", c2, ty, mid_r, y_r3, sp.h_dim, what="标题栏")
+        self.cell_text(f"第 {self.idx} 张", mid_r, ty, x1, y_r3, sp.h_dim, what="标题栏")
+
+        # ISO 更改记录表（如有）：画在标题栏（或明细栏）正上方，自下而上填
+        recs = list(d.changes)
+        if recs:
+            hdrs = list(lay.get("revision_headers", ["标记", "年月日", "更改文件号", "签名"]))
+            rws = [float(w) for w in lay.get("revision_widths", [18, 30, 92, 40])]
+            rxs = [tx]
+            for w in rws:
+                rxs.append(rxs[-1] + w)
+            ry0 = ty + th + self.has_bom
+            r_rh = 7.0
+            r_top = ry0 + (len(recs) + 1) * r_rh
+            m.add_lwpolyline([(tx, ry0), (x1, ry0), (x1, r_top), (tx, r_top)], close=True, dxfattribs={"layer": thick})
+            for xx in rxs[1:-1]:
+                m.add_line((xx, ry0), (xx, r_top), dxfattribs={"layer": thin})
+            for i in range(1, len(recs) + 1):
+                yy = ry0 + i * r_rh
+                m.add_line((tx, yy), (x1, yy), dxfattribs={"layer": thin})
+            for j, lab in enumerate(hdrs):
+                self.cell_text(lab, rxs[j], ry0, rxs[j + 1], ry0 + r_rh, sp.h_dim, what="更改栏")
+            for i, rec in enumerate(recs):
+                ya = ry0 + (i + 1) * r_rh
+                for j, lab in enumerate(hdrs):
+                    self.cell_text(str(rec.get(lab, "") or ""), rxs[j], ya, rxs[j + 1], ya + r_rh, sp.h_dim, what="更改栏")
+            self.has_bom += (len(recs) + 1) * r_rh
+
     def projection_symbol(self, cx, cy, h):
         """第一角画法识别符号（截锥：左边主视梯形小端在左，右边左视两个同心圆），细实线 + 中心线，大小按字高 h。"""
         m, thin, cen = self.msp, self.L("thin"), self.L("center")
@@ -1673,7 +1773,8 @@ class Page:
         L = 2 * h          # 截锥长
         gap = h
         info = self.dw.spec.pack.info.get("projection") or {}
-        third = info.get("method", "first_angle") == "third_angle"  # 第三角：圆在左、截锥在右（左右镜像）
+        method = self.dw.projection or info.get("method", "first_angle")
+        third = method == "third_angle"  # 第三角：圆在左、截锥在右（左右镜像）
 
         def X(x):
             return 2 * cx - x if third else x
@@ -1693,7 +1794,7 @@ def _sym(s: str) -> str:
 # ---------------------------------------------------------------- 整套图纸
 class Drawing:
     def __init__(self, name, out_dir, standard="gb-drawing", sheet="A3", binding=True, model=None, inputs=(), hatch_spacing=None,
-                 material=None, changes=None, **meta):
+                 material=None, changes=None, projection=None, **meta):
         """name 图样名称；out_dir 输出目录；standard 规则包；model 模型文件（写进证据，带 sha256）；
         changes 更改栏记录列表（自下而上填，最多 3 条）；没给就留空。
         inputs [(路径, 角色), ...] 其他输入（如 产品.json）；hatch_spacing 剖面线图上间距（薄壁件调小，默认按约定）；
@@ -1701,6 +1802,7 @@ class Drawing:
         没人签字的栏位（审核、工艺、标准化、批准）不给就留空；审核可写"待设计确认"，不要冒充有人审过。"""
         self.name, self.out, self.meta = name, Path(out_dir), meta
         self.changes = list(changes or [])  # 更改栏记录：[{"标记","处数","分区","更改文件号","签名","年月日"}, ...]
+        self.projection = projection
         self.standard, self.binding = standard, binding
         self.spec = Spec(standard, sheet, binding)
         self.out.mkdir(parents=True, exist_ok=True)

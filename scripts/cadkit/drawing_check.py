@@ -311,6 +311,8 @@ class Checker:
         self.check_layers()
         self.check_scale()
         self.check_layout()
+        self.check_dim_text_lines()
+        self.check_balance()
         self.check_hatch()
         self.check_symbols()
         self.finish()
@@ -767,7 +769,26 @@ class Checker:
             finally:
                 if sub:
                     st.dxf.font = old
-            t["box"] = (ext.extmin.x, ext.extmin.y, ext.extmax.x, ext.extmax.y) if ext.has_data else None
+            if ext.has_data:
+                x0, y0, x1, y1 = ext.extmin.x, ext.extmin.y, ext.extmax.x, ext.extmax.y
+                # 缺少中文字体（如 Linux）时 ezdxf 回退字体的缺字框偏窄，按字高与宽度因子补足保守宽度
+                if t.get("cjk") and t["etype"] in ("TEXT", "ATTRIB", "ATTDEF") and abs(_norm_angle(t.get("rotation", 0.0))) < 1.0:
+                    h = max(t["heights"] or [0.0])
+                    wf = float(t.get("wf") or 1.0)
+                    s = t["text"].strip()
+                    est_w = sum((h * wf * 0.92 if CJK_RE.match(ch) else h * wf * 0.52) for ch in s)
+                    if est_w > (x1 - x0) * 1.05:
+                        cx = (x0 + x1) / 2
+                        halign = int(t["entity"].dxf.get("halign", 0) or 0)
+                        if halign == 0:
+                            x1 = x0 + est_w
+                        elif halign == 2:
+                            x0 = x1 - est_w
+                        else:
+                            x0, x1 = cx - est_w / 2, cx + est_w / 2
+                t["box"] = (x0, y0, x1, y1)
+            else:
+                t["box"] = None
         return t["box"]
 
     def _font_sub(self, font: str) -> str | None:
@@ -1070,6 +1091,125 @@ class Checker:
             self.issue(r_line, f"标题栏里 {len(on_line)} 处文字压在格线上",
                        {"count": len(on_line), "examples": [{**_example(t), "line_handle": sg.handle}
                                                             for t, sg in on_line[:MAX_EXAMPLES]]})
+
+    def _dim_parts(self):
+        """每个 DIMENSION 块里的数字（文字项）和线段（世界坐标；尺寸块按原点插入）。"""
+        if hasattr(self, "_dim_cache"):
+            return self._dim_cache
+        out = []
+        doc = self.dw.doc
+        for d in self.dw.dims:
+            name = d.dxf.get("geometry")
+            blk = doc.blocks.get(name) if name else None
+            if blk is None:
+                continue
+            texts, segs = [], []
+            h = d.dxf.get("handle", "")
+            for e in blk:
+                et = e.dxftype()
+                if et in ("MTEXT", "TEXT"):
+                    if et == "MTEXT":
+                        txt, hh, rot = e.plain_text(), float(e.dxf.get("char_height", 0) or 0), float(e.get_rotation())
+                    else:
+                        txt, hh, rot = e.dxf.get("text", ""), float(e.dxf.get("height", 0) or 0), float(e.dxf.get("rotation", 0) or 0)
+                    ins = e.dxf.get("insert")
+                    texts.append({"entity": e, "etype": "DIMENSION", "handle": h, "layer": d.dxf.get("layer", "0"),
+                                  "text": txt, "heights": [hh] if hh > 0 else [], "wf": 1.0, "rotation": rot,
+                                  "style": e.dxf.get("style", "Standard"), "font": "", "bigfont": "",
+                                  "xy": [round(ins.x, 2), round(ins.y, 2)] if ins is not None else None,
+                                  "cjk": bool(CJK_RE.search(txt)), "in_block": True})
+                elif et == "LINE":
+                    s, en = e.dxf.start, e.dxf.end
+                    segs.append(Seg(s.x, s.y, en.x, en.y, 0, e.dxf.get("layer", "0"), h, et))
+            out.append((h, texts, segs))
+        self._dim_cache = out
+        return out
+
+    # ---- 尺寸数字不被图线穿过
+    def check_dim_text_lines(self):
+        rid = "dimension.text_clear_of_lines"
+        if not self.on(rid):
+            return
+        parts = self._dim_parts()
+        if not parts:
+            self.skip(rid, "图上没有尺寸（DIMENSION）")
+            return
+        clear = self.tol("text_line_clearance")
+        hits = []
+        for h, texts, _own in parts:
+            others = [sg for oh, _t, segs in parts if oh != h for sg in segs]
+            for t in texts:
+                if not t["text"].strip():
+                    continue
+                box = self.text_box(t)
+                if box is None:
+                    continue
+                inner = (box[0] + clear, box[1] + clear, box[2] - clear, box[3] - clear)
+                what = next((f"{sg.etype}（图层 {sg.layer}）" for sg in self.dw.segs if _seg_hits_box(sg, inner)), None)
+                if what is None:
+                    what = next((f"另一条尺寸的线（尺寸句柄 {sg.handle}）" for sg in others if _seg_hits_box(sg, inner)), None)
+                if what is None:
+                    for cx, cy, r in self.dw.circles:
+                        near = math.hypot(max(inner[0] - cx, 0, cx - inner[2]), max(inner[1] - cy, 0, cy - inner[3]))
+                        far = max(math.hypot(x - cx, y - cy) for x in (inner[0], inner[2]) for y in (inner[1], inner[3]))
+                        if near < r < far:
+                            what = f"圆（圆心 {cx:.1f},{cy:.1f} 半径 {r:.1f}）"
+                            break
+                if what is not None:
+                    hits.append({**_example({**t, "layer": t["layer"]}), "crossed_by": what})
+        if hits:
+            self.issue(rid, f"{len(hits)} 处尺寸数字被图线穿过：" + "；".join(f"「{x['text']}」被{x['crossed_by']}穿过" for x in hits[:3]),
+                       {"count": len(hits), "examples": hits[:MAX_EXAMPLES]})
+
+    # ---- 版面均衡
+    def check_balance(self):
+        rid = "layout.balance"
+        if not self.on(rid):
+            return
+        if self.frame is None:
+            self.skip(rid, "没有识别出图框")
+            return
+        fx0, fy0, fx1, fy1 = self.frame
+        tol = self.tol("length") * 2
+        tb = self.tb
+
+        def keep_pt(x, y):
+            if not (fx0 + tol < x < fx1 - tol and fy0 + tol < y < fy1 - tol):
+                return False
+            return not (tb is not None and tb[0] - tol <= x <= tb[2] + tol and tb[1] - tol <= y <= tb[3] + tol)
+
+        xs, ys = [], []
+        for sg in self.dw.segs:   # 图框线、对中符号、分区线有端点落在图框线上或框外，标题栏内的线都不算
+            if keep_pt(sg.x1, sg.y1) and keep_pt(sg.x2, sg.y2):
+                xs += [sg.x1, sg.x2]
+                ys += [sg.y1, sg.y2]
+        for cx, cy, r in self.dw.circles:
+            if keep_pt(cx, cy):
+                xs += [cx - r, cx + r]
+                ys += [cy - r, cy + r]
+        for _h, texts, segs in self._dim_parts():
+            for sg in segs:
+                xs += [sg.x1, sg.x2]
+                ys += [sg.y1, sg.y2]
+        for t in self.dw.texts:
+            box = self.text_box(t) if t["text"].strip() else None
+            if box and keep_pt((box[0] + box[2]) / 2, (box[1] + box[3]) / 2):
+                xs += [box[0], box[2]]
+                ys += [box[1], box[3]]
+        if not xs:
+            self.skip(rid, "图框内没有内容")
+            return
+        cx0, cx1, cy0, cy1 = min(xs), max(xs), min(ys), max(ys)
+        bottom_ref = tb[3] if tb is not None and cy0 >= tb[3] - tol else fy0  # 内容都在标题栏上方时，下方留白量到标题栏顶
+        m = {"上": fy1 - cy1, "下": cy0 - bottom_ref, "左": cx0 - fx0, "右": fx1 - cx1}
+        ratio, min_diff = self.tol("layout_balance_ratio"), self.tol("layout_balance_min_diff")
+        self.details["layout_margins"] = {k: round(v, 1) for k, v in m.items()}
+        for a, b in (("上", "下"), ("左", "右")):
+            big, small = max(m[a], m[b]), min(m[a], m[b])
+            if big - small > min_diff and big > ratio * max(small, 1.0):
+                side = a if m[a] > m[b] else b
+                self.issue(rid, f"版面不均衡：{a}方留白 {m[a]:.0f}mm、{b}方留白 {m[b]:.0f}mm，{side}方空得多",
+                           {"content_box": [round(v, 1) for v in (cx0, cy0, cx1, cy1)], "margins": self.details["layout_margins"]})
 
     # ---- 剖面符号与材料类别
     def hatch_category(self, e, layer: str, v: dict) -> tuple[str | None, str]:

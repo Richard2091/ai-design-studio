@@ -47,6 +47,14 @@ tolerances:
     value: 0.3
     unit: mm
     note: 判断文字压线时，文字外框向内收缩的量（抵消字体度量误差）
+  layout_balance_ratio:
+    value: 2.0
+    unit: ''
+    note: 版面均衡：视图组上下（或左右）留白之比超过此值才提醒
+  layout_balance_min_diff:
+    value: 20
+    unit: mm
+    note: 版面均衡：上下（或左右）留白相差小于此值不提醒
   zone_label_max_chars:
     value: 2
     unit: char
@@ -282,9 +290,9 @@ rules:
   value:
     width: 180
     height_max: 56
-    height: 56
-    row_height: 7
-    rows: 8
+    height: 36
+    row_height: 9
+    rows: 4
     width_max_alt: 170
   check: auto
   severity: error
@@ -359,67 +367,36 @@ rules:
   note: 必需/可选的划分来自记忆与目录摘要，未读到 ISO 7200:2004 表1，待核；中文标签匹配词（单位/图号/年月日/共 张 第）是工程约定，让 ISO 栏目能在现有中文标题栏里识别。与 GB 不同：无签字区五栏、无阶段标记/重量/材料/比例必填
   next_step: 补齐：所有者（单位）、标识号（图号）、标题、签发日期、共 张 第 张
 - id: title_block.zone_layout
-  title: 标题栏各分区格子尺寸
+  title: 标题栏各分区格子尺寸（ISO 7200 版式）
   standard: ISO 7200:2004
-  clause: （无格子尺寸规定）
-  requirement: ISO 7200 不规定栏格尺寸；格子布局沿用 GB 附录A 的排版值，仅为出图工具提供一个可用布局（derived）
+  clause: 第4章 数据栏（不规定格子尺寸，仅规定数据栏组成）
+  requirement: 按 ISO 7200 数据栏排成三列四行（宽 180×高 36）：左列编制/批准/材料/比例，中列法定所有者/图样标题/版本与签发日期，右列标识号/投影符号/页次；更改记录排在标题栏上方
   value:
-    change_zone:
-      width: 80
-      columns:
-      - 10
-      - 10
-      - 16
-      - 16
-      - 12
-      - 16
-      headers:
-      - 标记
-      - 处数
-      - 分区
-      - 更改文件号
-      - 签名
-      - 年月日
-    sign_zone:
-      width: 80
-      columns:
-      - 12
-      - 12
-      - 16
-      - 12
-      - 12
-      - 16
-      first_row:
-      - 设计
-      - 签名
-      - 年月日
-      - 标准化
-      - 签名
-      - 年月日
-    other_zone:
-      width: 50
-      columns:
-      - 26
-      - 12
-      - 12
-      stage_cell: 6.5
-      row_heights_right:
-      - 10
-      - 9
-      - 9
-    name_zone:
-      width: 50
-      heights:
-        unit_name: 17
-        drawing_name: 18
-        drawing_code_and_projection: 21
+    style: iso7200
+    columns:
+    - 45
+    - 85
+    - 50
+    label_width: 18
+    rev_width: 24
+    revision_headers:
+    - 标记
+    - 年月日
+    - 更改文件号
+    - 签名
+    revision_widths:
+    - 18
+    - 30
+    - 92
+    - 40
   check: manual
   severity: warning
   basis: derived
   verified: false
   sources:
   - I03
-  note: drawing.py 目前按固定结构（change_zone / sign_zone / other_zone / name_zone）排标题栏，故沿用 GB 数值；换成真正的 ISO 7200 版式需改出图工具
+  - I04
+  note: ISO 7200:2004 规定必需数据栏（法定所有者、标识号、标题、签发日期、页次）及常用可选栏（版本、编制、批准、比例、材料），不强制格子尺寸；本布局取宽 180（适配 A4 竖放 210-20-10=180）×高 36（4×9 mm），属工程派生排版
 - id: title_block.label_text
   title: 标题栏、明细栏、表格格子内的栏目名
   standard: 工程约定（ISO 3098 字体、ISO 7200 无栏目名字高规定）
@@ -797,7 +774,6 @@ rules:
       - 0.35
     - - 0.5
       - 0.25
-    cad_groups_14665: {}
   check: manual
   severity: info
   basis: standard
@@ -1177,16 +1153,17 @@ rules:
   title: 尺寸界线
   standard: ISO 129-1:2018
   clause: 尺寸界线
-  requirement: 尺寸界线用细实线，超出尺寸线约 2
+  requirement: 尺寸界线用细实线，由轮廓线、轴线或对称中心线引出，超出尺寸线约 2
   value:
     beyond: 2
+    start_gap: 0
   check: manual
   severity: info
   basis: derived
   verified: false
   sources:
   - I09
-  note: 超出量沿用 GB 的 2，ISO 129-1 取值未读
+  note: 超出量沿用 GB 的 2，ISO 129-1 取值未读；起点间隙沿用 GB 的 0（ISO 129-1 是否允许小间隙未核）
 - id: dimension.symbols
   title: 尺寸符号
   standard: ISO 129-1:2018
@@ -1203,6 +1180,49 @@ rules:
   sources:
   - I09
   note: 符号表来自教材转引 GB/T 4458.4；GB/T 16675.2-2012 只见到 4.2.1 条例子"全部倒角C1.6"，EQS/C 具体条文未核
+- id: dimension.text_clear_of_lines
+  title: 尺寸数字不被图线穿过
+  standard: ISO 129-1:2018
+  clause: 尺寸数字
+  requirement: 尺寸数字不应被任何图线穿过，避不开时把该图线断开
+  value:
+    scope: dimension_text
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  note: 沿用 GB/T 4458.4 做法，ISO 129-1 原文未读
+  next_step: 把尺寸线外移或换一侧，让数字避开该图线；中心线可在数字处断开
+- id: views.minimum
+  title: 视图数量最少
+  standard: ISO 128-30
+  clause: 视图选择
+  requirement: 完整清晰表达的前提下视图数量尽量少，不画只重复外形的视图
+  value: {}
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources: []
+  note: 沿用 GB/T 17451 做法，ISO 128-30 原文未读
+  next_step: 逐个视图问"删掉它会少表达什么"，答不出来就删
+- id: views.detail
+  title: 局部放大图
+  standard: ISO 128-30
+  clause: 局部放大
+  requirement: 细实线圆圈出被放大部位并编号，放大图注同一编号和比例；圈只包含要表达的部位
+  value:
+    circle_linetype: continuous_thin
+    numbering: roman
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources: []
+  note: 沿用 GB/T 4458.1 做法；ISO 常用大写字母编号，原文未读
+  next_step: 缩小圈的半径或移动圆心，让圈只罩住要表达的结构
 - id: views.labels
   title: 视图标注
   standard: ISO 128-30 / ISO 128-34
@@ -1236,6 +1256,20 @@ rules:
   sources:
   - I09
   note: ISO 128-40 原文未读；粗短画长度沿用 GB 数值
+- id: sections.removed_placement
+  title: 移出断面的配置与标注
+  standard: ISO 128-40:2001
+  clause: 断面
+  requirement: 移出断面尽量配置在剖切线延长线上并与之对正；不在延长线上时标注名称并画剖切线
+  value:
+    prefer_on_cut_line_extension: true
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources: []
+  note: 沿用 GB/T 4458.6 做法，ISO 128-40 原文未读
+  next_step: 把断面中心放到剖切线的延长线上
 - id: hatch.metal
   title: 剖面符号（金属）
   standard: ISO 128-50:2001
@@ -1538,3 +1572,16 @@ rules:
   verified: false
   sources: []
   next_step: 缩小字高或移动文字，让文字完整落在格子里
+- id: layout.balance
+  title: 版面均衡
+  standard: 工程约定
+  clause: '-'
+  requirement: 视图组整体在图框可用区内大致居中，上下、左右留白相差不宜过大
+  value: {}
+  check: auto
+  severity: warning
+  basis: convention
+  verified: false
+  sources: []
+  note: 只按外包框粗判
+  next_step: 整体平移视图组，让上下、左右留白接近

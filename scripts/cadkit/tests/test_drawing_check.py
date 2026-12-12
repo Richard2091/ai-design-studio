@@ -18,8 +18,9 @@ A3 = (420.0, 297.0)
 def build(path, *, sheet=A3, a=25.0, c=5.0, tb_h=56.0, thick=50, thin=25, thin_color=3, cjk_font="simfang.ttf",
           cjk_width=0.7, frame_layer="01粗实线", center_layer=("05细点画线", 1, None), drop_mark=None,
           drop_field=None, scale="1:1", angle_horizontal=True, insunits=units.MM, cjk_small=None,
-          label_width=None, scale_below=False, body_h=5.0, extra=None):
-    """最小 A3 零件图：边界、留装订边图框、对中符号、180×56 标题栏（四个区的栏目）、一个视图、线性和角度标注。"""
+          label_width=None, scale_below=False, body_h=5.0, side_view=True, extra=None):
+    """最小 A3 零件图：边界、留装订边图框、对中符号、180×56 标题栏（四个区的栏目）、两个视图、线性和角度标注。
+    side_view=False 去掉右侧视图，图面全挤在左边（版面均衡 layout.balance 的反例）。"""
     doc = ezdxf.new("R2018", setup=True)
     doc.units = insunits
     doc.header["$INSUNITS"] = insunits
@@ -77,6 +78,8 @@ def build(path, *, sheet=A3, a=25.0, c=5.0, tb_h=56.0, thick=50, thin=25, thin_c
     # 视图与标注
     m.add_lwpolyline([(60, 120), (160, 120), (160, 200), (60, 200)], close=True, dxfattribs={"layer": "01粗实线"})
     m.add_line((110, 110), (110, 210), dxfattribs={"layer": cl_name})
+    if side_view:  # 右侧第二个视图，让图面在图框可用区内大致居中
+        m.add_lwpolyline([(280, 140), (380, 140), (380, 270), (280, 270)], close=True, dxfattribs={"layer": "01粗实线"})
     ov = {"dimtxt": 3.5, "dimasz": 3.0, "dimtxsty": "数字", "dimtih": 1, "dimtoh": 1}
     m.add_linear_dim(base=(60, 215), p1=(60, 200), p2=(160, 200), dimstyle="EZDXF", override=ov,
                      dxfattribs={"layer": "08尺寸线"}).render()
@@ -111,7 +114,8 @@ def test_compliant_a3_has_no_errors_or_warnings(tmp_path):
     assert det["lineweights"]["thick_mm"] == 0.5 and det["lineweights"]["thin_mm"] == 0.25
     assert "1:1" in det["scales"]
     for rid in ("sheet.frame.margins", "sheet.centering_marks", "title_block.fields", "text.heights", "dimension.angle_text",
-                "lines.weights.ratio", "layers.color", "layout.text_clear_of_lines"):
+                "lines.weights.ratio", "layers.color", "layout.text_clear_of_lines", "dimension.text_clear_of_lines",
+                "layout.balance"):
         assert rid in det["auto_checked"], rid
     assert det["manual_checklist"] and all(m["check"] in ("manual", "planned") for m in det["manual_checklist"])
     assert "人工审图" in d["coverage"]
@@ -136,6 +140,9 @@ def test_compliant_a3_has_no_errors_or_warnings(tmp_path):
     ({"cjk_small": 2.5}, "text.cjk_min_height"),
     ({"extra": lambda doc, m: m.add_text("技术要求", height=5, dxfattribs={
         "layer": "11文本细实线", "style": "长仿宋", "width": 0.7}).set_placement((405, 200))}, "layout.text_inside_frame"),
+    # 中心线穿过线性尺寸数字"100"（SD03 导管 Ø4.5 被轴线穿过的情形）
+    ({"extra": lambda doc, m: m.add_line((110, 205), (110, 225), dxfattribs={"layer": "05细点画线"})},
+     "dimension.text_clear_of_lines"),
 ])
 def test_each_violation_reports_its_code_only(tmp_path, kw, code):
     d, errors, _ = run(tmp_path, "违规图.dxf", **kw)
@@ -159,7 +166,7 @@ def test_text_height_inside_block_is_checked(tmp_path):
 
 def test_dimension_text_height_from_dimtxt_times_dimscale(tmp_path):
     def big_dim(doc, m):
-        m.add_linear_dim(base=(60, 110), p1=(60, 120), p2=(160, 120), dimstyle="EZDXF",
+        m.add_linear_dim(base=(60, 100), p1=(60, 120), p2=(160, 120), dimstyle="EZDXF",  # 数字放在中心线下端之外
                          override={"dimtxt": 2.0, "dimscale": 1.6, "dimasz": 3.0, "dimtxsty": "数字"},
                          dxfattribs={"layer": "08尺寸线"}).render()
     d, errors, _ = run(tmp_path, extra=big_dim)
@@ -173,6 +180,7 @@ def test_dimension_text_height_from_dimtxt_times_dimscale(tmp_path):
     ({"extra": lambda doc, m: m.add_text("备注", height=3.5, dxfattribs={
         "layer": "11文本细实线", "style": "长仿宋", "width": 0.7}).set_placement((312, 28))}, "layout.text_clear_of_lines"),
     ({"center_layer": ("中心线", 1, None)}, "layers.id"),
+    ({"side_view": False}, "layout.balance"),
     ({"extra": lambda doc, m: m.add_text("未注倒角", height=5, dxfattribs={
         "layer": "11文本细实线", "style": "长仿宋", "width": 0.6}).set_placement((60, 60))}, "text.cjk_width_factor"),
 ])
@@ -396,5 +404,5 @@ def test_view_label_too_big_is_warning_only(tmp_path):
 def test_body_text_larger_than_table_value_is_fine(tmp_path):
     d, errors, warnings = run(tmp_path, body_h=7.0,
                               extra=lambda doc, m: m.add_text("R5", height=5, dxfattribs={
-                                  "layer": "11文本细实线", "style": "数字"}).set_placement((130, 60)))
+                                  "layer": "11文本细实线", "style": "数字"}).set_placement((130, 100)))
     assert errors == set() and warnings == set(), [i["message"] for i in d["issues"]]

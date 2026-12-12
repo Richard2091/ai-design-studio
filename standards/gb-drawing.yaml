@@ -23,6 +23,8 @@ tolerances:
   angle:         {value: 0.5,  unit: deg, note: 文字"水平"的角度容差}
   title_block_min_height: {value: 15, unit: mm, note: 识别标题栏外框时，候选矩形的最小高度（排除栏内小格）}
   text_line_clearance: {value: 0.3, unit: mm, note: 判断文字压线时，文字外框向内收缩的量（抵消字体度量误差）}
+  layout_balance_ratio: {value: 2.0, unit: "", note: 版面均衡：视图组上下（或左右）留白之比超过此值才提醒}
+  layout_balance_min_diff: {value: 20, unit: mm, note: 版面均衡：上下（或左右）留白相差小于此值不提醒（避免小图被误报）}
   zone_label_max_chars: {value: 2, unit: char, note: 图框外允许出现的分区编号文字最大字数}
   scale_value_dx: {value: 12, unit: mm, note: 找比例值时，标签正下方相邻格的横向偏移上限（≈GB/T 10609.1 图A.1 比例格宽 12；右边同行不限，取最近）}
   scale_value_dy: {value: 12, unit: mm, note: 找比例值时，标签正下方相邻格的纵向搜索范围（≈ 图A.1 行高 9~10）}
@@ -711,14 +713,14 @@ rules:
     title: 尺寸界线
     standard: GB/T 4458.4-2003
     clause: "4.1.1~4.1.5"
-    requirement: 尺寸界线用细实线，超出尺寸线终端约 2；标注角度的尺寸界线沿径向引出
-    value: {beyond: 2}
+    requirement: 尺寸界线用细实线，由图形的轮廓线、轴线或对称中心线处引出（起点直接接在轮廓上，不留间隙；留间隙是 ASME 习惯），超出尺寸线终端约 2；标注角度的尺寸界线沿径向引出
+    value: {beyond: 2, start_gap: 0}
     check: manual
     severity: info
     basis: standard
     verified: true
     sources: [S14, S15, S13]
-    note: 找到的出处都是"约 2mm"，"2~3mm"未找到确证
+    note: 找到的出处都是"约 2mm"，"2~3mm"未找到确证。start_gap（起点间隙）出图工具直接读作 DIMEXO；2026-12-12 SD03 导管实测：原工具默认 0.8 被用户按国标指出
 
   - id: dimension.symbols
     title: 尺寸符号
@@ -733,7 +735,49 @@ rules:
     sources: [S13, S20]
     note: 符号表来自教材转引 GB/T 4458.4；GB/T 16675.2-2012 只见到 4.2.1 条例子"全部倒角C1.6"，EQS/C 具体条文未核
 
+  - id: dimension.text_clear_of_lines
+    title: 尺寸数字不被图线穿过
+    standard: GB/T 4458.4-2003
+    clause: "尺寸数字"
+    requirement: 尺寸数字不可被任何图线所通过（轮廓线、中心线、其他尺寸的尺寸线和界线、圆圈等），避不开时须把该图线断开
+    value: {scope: dimension_text}
+    check: auto
+    severity: error
+    basis: standard
+    verified: false
+    sources: [S15, S13]
+    note: 教材通行表述（S15 表1-5、S13），GB/T 4458.4 原文条款号未逐字核对。检查只查 DIMENSION 的数字；剖面线穿过数字由出图自检（drawing.save）另查
+    next_step: 把尺寸线外移或换一侧，让数字避开该图线；中心线可在数字处断开
+
   # ---------------- 视图、剖视、剖面 ----------------
+  - id: views.minimum
+    title: 视图数量最少
+    standard: GB/T 17451-1998
+    clause: "视图选择"
+    requirement: 在完整、清晰表达零件形状的前提下，视图数量应尽量少；已被其他视图（含剖视、断面）表达清楚的内容不再另画视图，不画只重复外形的视图
+    value: {}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S16]
+    note: 教学资料转述，原文未逐字核对。2026-12-12 SD03 导管实测：全剖主视图下方多画了一个外形俯视图，用户要求删除
+    next_step: 逐个视图问"删掉它会少表达什么"，答不出来就删
+
+  - id: views.detail
+    title: 局部放大图
+    standard: GB/T 4458.1-2002
+    clause: "局部放大图"
+    requirement: 原图上用细实线圆（或长圆）圈出被放大部位，多处时用罗马数字依次编号；放大图上方注同一罗马数字和所用比例；圈的范围只包含要表达的部位，不把无关结构一起放大
+    value: {circle_linetype: continuous_thin, numbering: roman}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S16]
+    note: 圈用细实线（不是虚线、点画线），教学资料转述，原文未逐字核对；"范围只含要表达部位"是通用做法。2026-12-12 SD03 导管实测：II 放大图圈进了无关的下壁，用户要求去掉
+    next_step: 缩小圈的半径或移动圆心，让圈只罩住要表达的结构
+
   - id: views.labels
     title: 视图标注
     standard: GB/T 4458.1-2002（基本表示法见 GB/T 17451）
@@ -758,6 +802,20 @@ rules:
     verified: true
     sources: [S17, S18]
     note: 标注规则为原文（S17）；5~10 长度出自教材（S18）；"字母一律水平书写"未找到确证
+
+  - id: sections.removed_placement
+    title: 移出断面的配置与标注
+    standard: GB/T 4458.6-2002 / GB/T 17452-1998
+    clause: "断面图"
+    requirement: 移出断面画在视图之外，轮廓用粗实线，尽量配置在剖切符号或剖切线的延长线上（断面对称中心线与剖切线对正）；配置在延长线上的对称断面不必标注，不对称断面省略字母；不在延长线上时标"X–X"并画剖切符号；按投影关系配置的可省略箭头；比例与主视图不同时在名称后注比例
+    value: {prefer_on_cut_line_extension: true}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S17, S18]
+    note: 配置与省略标注规则为教材通行表述，S17 原文对应条款未逐字核对。2026-12-12 SD03 导管实测：A–A、B–B 断面放在主视图下方任意位置、没和剖切线对正，用户指出
+    next_step: 把断面中心放到剖切线的延长线上（x 坐标与剖切位置对齐）；比例与主视图一致时可按上表省略标注
 
   - id: hatch.metal
     title: 剖面符号（金属）
@@ -943,3 +1001,17 @@ rules:
     verified: false
     sources: []
     next_step: 缩小字高或移动文字，让文字完整落在格子里
+
+  - id: layout.balance
+    title: 版面均衡
+    standard: 工程约定（制图教材"布图匀称"，标准无具体条款）
+    clause: "-"
+    requirement: 视图、尺寸和技术要求整体在图框可用区内大致居中：上方留白与下方留白（下方量到标题栏顶边）、左右留白相差不宜过大，不要全部挤在一角而大片空白
+    value: {}
+    check: auto
+    severity: warning
+    basis: convention
+    verified: false
+    sources: []
+    note: 只按外包框粗判（容差 layout_balance_ratio / layout_balance_min_diff）。2026-12-12 SD03 导管实测：图面挤在上半张、下半张大片空白，用户要求居中
+    next_step: 整体平移视图组（各视图原点一起移），让上下、左右留白接近
