@@ -1,0 +1,57 @@
+{
+ "name": "蓝牙音箱外壳",
+ "material": "ABS",
+ "L": 176.0,
+ "W": 82.0,
+ "H": 96.0,
+ "corner_r": 26.0,
+ "edge_r": 14.0,
+ "wall": 2.0,
+ "draft": 1.0,
+ "split_z": 50.0,
+ "boss_inset_x": 22.0,
+ "boss_inset_y": 15.0,
+ "grille": {
+  "centers": [
+   [
+    0,
+    0
+   ]
+  ],
+  "dia": 72.0,
+  "hole": 3.0,
+  "pitch": 4.6,
+  "z": 45.0
+ },
+ "buttons": {
+  "dia": 12.0,
+  "xs": [
+   -36,
+   -18,
+   0,
+   18,
+   36
+  ],
+  "y": 4.0
+ },
+ "usb": {
+  "x": 40.0,
+  "z": 22.0
+ },
+ "feet": {
+  "inset_x": 32.0,
+  "inset_y": 24.0
+ },
+ "driver": {
+  "dia": 72.0,
+  "depth": 20.0
+ },
+ "colors": {
+  "upper": "#E6E0D8",
+  "lower": "#6E86A4",
+  "button": "#E9E4DC",
+  "driver": "#1C1C1E",
+  "foot": "#2A2A2A"
+ },
+ "concept": "assets/samples/蓝牙音箱_概念图.jpg（圆润双色，单个大圆网跨分模线，顶部 5 键）"
+}

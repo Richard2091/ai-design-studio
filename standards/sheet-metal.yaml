@@ -1,0 +1,540 @@
+# 钣金工艺规则包（数据，不写死在代码里）。格式说明见同目录 README.md。
+# 检查器输入：板厚 t、材料、每个折弯（内半径 r、角度、翻边高度）、每个孔（直径 D、孔边到折弯处距离、孔边到板边距离、孔距）、让位槽尺寸。
+# LimitSpec 取值 = mm + per_thickness×t + per_radius×r + per_diameter×D，再与 at_least 取大（见 pack-brief 约定）。
+# 本包大部分数值是加工厂商设计指南的经验值（basis: practice），不是国家标准条文；国标只覆盖板厚范围与未注公差。
+# verified: false 的条目是"来源之间冲突 / 只有网站或课件 / 按相近牌号推断"，note 里写清楚，待人核对。
+
+pack:
+  id: sheet-metal
+  title: 钣金（剪切/冲孔/激光切割 + 折弯）工艺规则包
+  kind: sheetmetal
+  version: 0.1.0
+  updated: "2026-12-12"
+  units: {length: mm, angle: deg}
+  note: >-
+    材料键统一用 SPCC / Q235 / SECC / SUS304 / AL5052 / AL6061 / H62。国标部分：GB/T 708-2019（冷轧板厚上限）、
+    GB/T 1804-2000（未注线性公差）、GB/T 13914/13915-2013 与 GB/T 15055（冲压件公差，原表未拿到全文）。
+    工艺限值来自 Protolabs、Fictiv、Xometry、JLCCNC、PCBWay、RapidDirect、Mate、Bystronic 等厂商页面和 PTC Creo 默认设计规则。
+    check: auto 由检查器自动查；manual 需人工判断；planned 计划实现（先收数值）。
+
+# 检查容差：工程约定，不是标准数值。检查器所有比较都用这里的容差。
+tolerances:
+  length: {value: 0.01, unit: mm, note: 长度限值比较容差（实测值 ≥ 限值 − 0.01 视为合格），只用来吸收建模/浮点误差，不代表加工精度}
+  angle: {value: 0.05, unit: deg, note: 折弯角度比较容差（如判断 90° 弯、计算展开时的角度取整），只吸收浮点误差}
+
+sources:
+  S01: {title: "GB/T 708-2019 冷轧钢板和钢带的尺寸、外形、重量及允许偏差（英文版预览 5.1/5.2 条）", url: "https://www.chinesestandard.net/PDF.aspx/GBT708-2019", accessed: "2026-12-12", reliability: original_translation}
+  S02: {title: "JLCCNC Materials Supported in Sheet Metal Fabrication（可选材料与板厚）", url: "https://jlccnc.com/help/article/materials-supported-in-sheet-metal-fabrication", accessed: "2026-12-12", reliability: vendor_guide}
+  S03: {title: "JLCCNC Sheet Metal Fabrication Guidelines（孔径、孔距、公差）", url: "https://jlccnc.com/help/article/sheet-metal-fabrication-guidelines", accessed: "2026-12-12", reliability: vendor_guide}
+  S04: {title: "Fictiv Sheet Metal Specifications（折弯半径表、K 因子、让位槽、孔规则）", url: "https://blog.fictiv.com/specifications/sheet-metal", accessed: "2026-12-12", reliability: vendor_guide}
+  S05: {title: "Protolabs Design Guidelines for Sheet Metal Fabrication", url: "https://protolabs.com/services/sheet-metal-fabrication/design-guidelines", accessed: "2026-12-12", reliability: vendor_guide}
+  S06: {title: "Protolabs Sheet Metal Bend Radius Guidelines（The Basics of Bend Radii）", url: "https://www.protolabs.com/resources/design-tips/the-basics-of-bend-radii-in-sheet-metal/", accessed: "2026-12-12", reliability: vendor_guide}
+  S07: {title: "Protolabs Blog: Bend Relief", url: "https://www.protolabs.com/resources/blog/bend-relief/", accessed: "2026-12-12", reliability: vendor_guide}
+  S08: {title: "Xometry Sheet Metal Fabrication 能力页（Design Guidelines 表）", url: "https://www.xometry.com/capabilities/sheet-metal-fabrication/", accessed: "2026-12-12", reliability: vendor_guide}
+  S09: {title: "Xometry Asia: Design Tips for Sheet Metal Bending", url: "https://xometry.asia/en/design-tips-sheet-metal-bending/", accessed: "2026-12-12", reliability: vendor_guide}
+  S10: {title: "Xometry: Sheet Cutting Tips（孔距、孔边距）", url: "https://xometry.com/resources/sheet/sheet-cutting-tips", accessed: "2026-12-12", reliability: vendor_guide}
+  S11: {title: "Machine Design: Tips for Making Sheet-Metal Parts（Xometry 应用工程总监 Greg Paulsen 撰文）", url: "https://www.machinedesign.com/mechanical/tips-making-sheet-metal-parts", accessed: "2026-12-12", reliability: website}
+  S12: {title: "Mate Precision Technologies: Punching Techniques - Holes（冲头厂商：最小孔径、孔距、孔边距）", url: "https://mate.com/technical-resources/punch-press-resources/tips-techniques/punching/techniques/holes", accessed: "2026-12-12", reliability: vendor_guide}
+  S13: {title: "PTC Creo 帮助：About Design Rules（钣金设计规则默认值）", url: "https://support.ptc.com/help/creo/creo_pma/r7.0/usascii/sheetmetal/sheetmetaldesign/Set_Up/About_Design_Rules.html", accessed: "2026-12-12", reliability: vendor_doc}
+  S14: {title: "China Custom Stamping: Minimum Bend Radius in Metal Stamping and Deep Drawing（冲压手册式最小弯曲半径表）", url: "https://www.chinacustomstamping.com/minimum-bend-radius-in-metal-stamping-and-deep-drawing.html", accessed: "2026-12-12", reliability: vendor_guide}
+  S15: {title: "金属加工（mw1950pub）钣金冲压结构工艺文章（网易号转载）", url: "https://m.163.com/dy/article/FFUI6KCO0511D0BL.html", accessed: "2026-12-12", reliability: website}
+  S16: {title: "METU MECH 114 Sheet Metal Work 课件（Generic K-Factors 表）", url: "https://users.metu.edu.tr/sonmez/MECH%20114/Sheet%20Metal%20Work.pdf", accessed: "2026-12-12", reliability: teaching}
+  S17: {title: "PCBWay Blog: Sheet Metal Bending Design Guidelines", url: "https://www.pcbway.com/blog/Bending/Sheet_Metal_Bending_Design_Guidelines_cbefb6cf.html", accessed: "2026-12-12", reliability: vendor_guide}
+  S18: {title: "RapidDirect: Sheet Metal Fabrication Design Guide", url: "https://www.rapiddirect.com/blog/sheet-metal-fabrication-design-guide/", accessed: "2026-12-12", reliability: vendor_guide}
+  S19: {title: "Prolean Tech: Sheet Metal Bend Radius", url: "https://proleantech.com/sheet-metal-bend-radius/", accessed: "2026-12-12", reliability: vendor_guide}
+  S20: {title: "Bystronic: Rules of press brake tool selection（折弯机厂商）", url: "https://www.bystronic.com/usa/en-us/news/190502-rules-press-brake-tool-selection", accessed: "2026-12-12", reliability: vendor_guide}
+  S21: {title: "清华大学出版社 教材样章（067730-03）第 2 章 表2.13/表2.14（GB/T 1804-2000 极限偏差）", url: "https://www.tup.tsinghua.edu.cn/upload/books/yz/067730-03.pdf", accessed: "2026-12-12", reliability: textbook}
+  S22: {title: "GB/T 13915-2013 冲压件角度公差（英文版预览 表1）", url: "https://www.chinesestandard.net/PDF/English_MS.aspx/GBT13915-2013", accessed: "2026-12-12", reliability: original_translation}
+  S23: {title: "GB/T 13914-2013 冲压件尺寸公差（英文版预览 3.1、附录A）", url: "https://chinesestandard.net/PDF/English.aspx/GBT13914-2013", accessed: "2026-12-12", reliability: original_translation}
+  S24: {title: "GB/T 15055-2007 冲压件未注公差尺寸极限偏差（英文版节选 PDF）", url: "https://www.chinesestandard.net/PDF-EN/GBT15055-2007EN-P06P-H5002H-320684.pdf", accessed: "2026-12-12", reliability: original_translation}
+  S25: {title: "PEM 产品目录 CLA-M3-2 压铆螺母（安装孔与孔中心到板边最小距离）", url: "https://catalog.pemnet.com/el/printitem/nuts-types-s-ss-cls-clss-cla-sp/self-clinching-nuts-type-cla-metric/cla-m3-2", accessed: "2026-12-12", reliability: vendor_guide}
+
+rules:
+  # ---------------- 板材 ----------------
+  - id: sheet.thickness.series
+    title: 常用板厚系列
+    standard: GB/T 708-2019（冷轧板厚上限）+ 厂商设计指南（JLCCNC 可选板厚）
+    clause: "GB/T 708-2019 5.1.1、5.2.1；JLCCNC Materials Supported 板厚表"
+    requirement: 板厚应选常用（有现货）厚度；冷轧钢板公称厚度不大于 4.00 mm
+    by: material_family
+    value:
+      steel_cold_rolled: {range: [0.5, 4.0], preferred: [0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0]}
+      steel_galvanized: {range: [0.5, 6.0], preferred: [0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]}
+      stainless: {range: [0.5, 6.0], preferred: [0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]}
+      aluminum: {range: [0.5, 6.0], preferred: [0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]}
+    families: {SPCC: steel_cold_rolled, SECC: steel_galvanized, SUS304: stainless, AL5052: aluminum, AL6061: aluminum}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S02]
+    note: >-
+      采用 {range, preferred} 形式：板厚不在 preferred 列表里报 warning；超出 range 也报 warning。
+      families 是材料到材料族的映射，供检查器查表；Q235（多为热轧，属 GB/T 709 范围）和 H62 黄铜没有找到可核对的常用厚度表，未映射，检查器应报"规则包不支持该材料"。
+      GB/T 708-2019 预览只给出 5.1.1"公称厚度不大于 4.00 mm"，5.2.1 只说推荐厚度在 5.1 范围内，未见具体推荐系列（常见说法"按 0.05/0.1 mm 倍数"未能在原文核到，未采用）；
+      range 下限 0.5 和 preferred 列表取自 JLCCNC 现货板厚（不锈钢 201/304、冷轧钢、镀锌板、5052 铝均为 0.5/0.8/1.0/1.2/1.5/2.0/2.5/3.0/4.0/5.0/6.0）。
+      JLCCNC 冷轧钢也列了 5.0/6.0，但超出 GB/T 708 冷轧范围（更厚的一般是热轧酸洗板），故冷轧族截到 4.0。
+      ChineseStandard 页面提示 GB/T 708-2019 已被 GB/T 708-2026 替代，新版内容未核。
+    next_step: 把板厚改成 preferred 列表里的值（如 1.2 mm 改不了就选 1.0 或 1.5）；冷轧板超过 4.0 mm 时改用热轧板或换材料
+
+  # ---------------- 折弯 ----------------
+  - id: bend.radius.min
+    title: 最小折弯内半径
+    standard: 厂商设计指南（Fictiv / Xometry / Prolean）+ 冲压手册式最小弯曲半径表（China Custom Stamping 转载）
+    clause: "Fictiv Minimum Bend Radius 表；Xometry Design Guidelines 'Minimum Bend 1× MT'；China Custom Stamping Table 1"
+    requirement: 折弯内半径不得小于材料的最小相对弯曲半径 r_min/t，否则外侧拉裂
+    by: material
+    value:
+      SPCC: {per_thickness: 1.0}
+      Q235: {per_thickness: 1.0}
+      SECC: {per_thickness: 1.0}
+      SUS304: {per_thickness: 2.0}
+      AL5052: {per_thickness: 1.0}
+      AL6061: {per_thickness: 2.0}
+      H62: {per_thickness: 1.0}
+    check: auto
+    severity: error
+    basis: practice
+    verified: false
+    sources: [S04, S08, S09, S14, S19, S06, S18]
+    note: >-
+      各家数值（t 为板厚）：Fictiv 表 Cold Rolled Steel 0.5t–1.0t、Aluminum 5052 0.5t–1.0t、Aluminum 1.0t–2.0t、Stainless 304 1.0t–2.0t、Copper 0.5t–1.0t；
+      Xometry 能力页"Minimum Bend 1× MT"、Xometry Asia"minimum of 1x the material thickness"；RapidDirect 内半径至少等于板厚；
+      Prolean Tech 铝 2.0T、低碳钢 1.5T、不锈钢 2.0T（1~6 mm 分段表：铝 1T、钢 0.8T、不锈钢 2T）；
+      Protolabs 说 0.030 in（0.762 mm）内半径适用于 95% 零件，唯一例外是 6061-T6 铝需要更大半径。
+      冲压手册式表（S14，r_min/t，退火态 垂直/平行轧向，硬化态 垂直/平行）：08、10、Q215 0.1/0.4/0.4/0.8；15、20、Q235 0.1/0.5/0.5/1.0；
+      Cr18Ni9 1.0/2.0/3.0/4.0；半硬黄铜 0.1/0.35/0.5/1.2；软黄铜 0.1/0.35/0.35/0.8；纯铜 0.1/0.35/1.0/2.0；纯铝 0.1/0.35/0.5/1.0；表注适用于弯曲角 ≥90°、断面质量良好。
+      取值原则：按冲突取保守值——钢类取厂商通用 1.0t（高于手册表退火平行轧向 0.4t~0.5t）；SUS304 取 2.0t（Fictiv 上限 = 手册表 Cr18Ni9 退火平行轧向）；
+      AL5052 取 Fictiv 上限 1.0t；AL6061 取 Fictiv"Aluminum"上限 2.0t（Fictiv 未单列 6061，T6 状态厚板可能还要更大，未找到可核来源）；
+      H62 取 Fictiv 铜上限 1.0t（手册表半硬黄铜硬化态平行轧向为 1.2t，比 1.0t 更严）。
+      未核/推断：SECC 按其基板 SPCC 推断；Q235 用钢类通用值；H62 用铜/黄铜行近似。故整条 verified: false。
+    next_step: 把折弯内半径加大到 表中倍数×板厚 以上（如 1.5 mm SUS304 至少 R3）；或换延展性更好的材料/状态（如 6061-T6 改 5052-H32）
+
+  - id: bend.k_factor
+    title: K 因子（中性层位置系数）
+    standard: 课件与厂商经验（METU Generic K-Factors 表、Fictiv、Protolabs）
+    clause: "METU Sheet Metal Work 'Generic K-Factors' Air Bending 行；Fictiv K-FACTOR 行"
+    requirement: 展开计算用 K 因子按 r/t 分段取值，折弯补偿 BA = π·(r + K·t)·角度/180
+    value:
+      - {r_over_t_max: 1.0, k: 0.38}
+      - {r_over_t_max: 3.0, k: 0.43}
+      - {r_over_t_max: 999, k: 0.50}
+    check: auto
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S16, S04, S06, S17]
+    note: >-
+      value 取 METU 课件"Generic K-Factors"表的 Air Bending、Medium Materials（钢）列：r 在 0~t 为 0.38，t~3t 为 0.43，>3t 为 0.50。
+      同表其他列：Soft（铝）0.33/0.40/0.50，Hard（不锈钢）0.40/0.45/0.50；Bottoming 列 0.42/0.46/0.50（soft）等。
+      Fictiv 只给区间：Soft（AL）0.33–0.40、Medium（Steel）0.40–0.45、Hard（SS）0.45–0.50；
+      Protolabs 说 r < t 时空气折弯约 0.33、压底折弯约 0.42，随半径增大趋近 0.5 且不超过 0.5，并建议用 CAD 默认值由其自行校准。
+      公式 BA = π·(R + K·T)·A/180 见 PCBWay 页面原文。来源是课件和经验区间，未找到正式手册原表，且各家材料分列不同，故 verified: false；
+      中文冲压手册"中性层位移系数 x 与 r/t 对照表"在所找到的网页上都是图片，未能核对，未采用。
+    next_step: 展开尺寸以加工厂实测 K 因子或折弯扣除表为准；交付前请工厂确认展开图
+
+  - id: bend.flange.min
+    title: 最小翻边（弯边直边）高度
+    standard: 厂商设计指南（Protolabs / Fictiv / PCBWay / RapidDirect）
+    clause: "Protolabs Bend Radii and Flanges；Fictiv MIN FLANGE；PCBWay Minimum Bend Height"
+    requirement: 翻边高度至少 4 倍板厚，否则折弯时板料搭不住下模 V 槽两肩
+    value: {per_thickness: 4}
+    check: auto
+    severity: error
+    basis: practice
+    verified: true
+    sources: [S05, S04, S17, S18, S13, S19, S20]
+    note: >-
+      量法：从相邻弯边（基板）的外表面量到翻边端面，即零件外形尺寸上的翻边高度（含板厚和折弯区）。厂商原文未统一说明基准，按外形尺寸取是较宽松的读法之一，检查器按此实现。
+      各家：Protolabs"at least 4 times the material thickness"；Fictiv Standard 4×、Absolute min 3×、Hems 5×；PCBWay"≈ 4 × Material Thickness"（另写一般推荐 2.5–4 倍，且应大于上模刀尖宽度一半，≤1.0 mm 板可做 3 mm）；
+      RapidDirect"4 times the thickness"。较宽松的：PTC Creo 默认 MIN_WALL_HEIGHT = 1.5·T + R；Prolean H ≥ 2t + R。
+      折弯机厂商 Bystronic：某 V 槽能折的最小翻边约为槽宽的 77%，V 槽按 8t 选时约 6t——这是按具体模具算的，不作为本条限值，见 bend.v_die.width。
+    next_step: 把翻边高度加到 4×板厚 以上（1.5 mm 板至少 6 mm）；确实不能加高时，先做长再切掉，或改成不折弯的结构
+
+  # ---------------- 孔 ----------------
+  - id: hole.bend_distance.min
+    title: 孔边到折弯处最小距离
+    standard: 厂商设计指南（Fictiv / Xometry）+ PTC Creo 默认设计规则
+    clause: "Fictiv 'Hole to bend'；Creo MIN_CUT_TO_BEND；Machine Design（Xometry）holes vs bends"
+    requirement: 孔边到相邻弯边内侧面至少 2.5t + r，否则折弯时孔被拉成椭圆
+    value: {per_thickness: 2.5, per_radius: 1}
+    check: auto
+    severity: error
+    basis: practice
+    verified: false
+    sources: [S04, S11, S13, S09, S08, S05, S07, S17]
+    note: >-
+      量法：孔边（最近点）到相邻弯边内侧面的距离（等于孔边到折弯切线再加 r）。来源大多没写清基准，若厂商指的是"到折弯切线 2.5t + r"则比本条更严。
+      一致的：Fictiv"≥2.5× thickness + bend radius"；Machine Design（Xometry Greg Paulsen）"2.5 times the material thickness plus the bend radius"；Creo 默认 MIN_CUT_TO_BEND = 2.5·T + R。
+      冲突的：Xometry Asia 2.5×t（不加 r）；Xometry 能力页"Minimum Bend Edge to Hole Distance 6× MT"；Protolabs 认为折弯 4 倍板厚范围内的特征有变形风险；
+      Protolabs 博客"2-3x material thickness"；PCBWay 起点 2×t。各家差别大，取多数一致的 2.5t + r，故 verified: false。
+    next_step: 把孔往远离折弯的方向移，或在折弯线上开工艺孔/长圆孔把孔"包进"让位区；实在移不动就改成折弯后再加工孔
+
+  - id: hole.edge_distance.min
+    title: 孔边到板边最小距离
+    standard: 厂商设计指南（Fictiv / Xometry / Mate）+ PTC Creo 默认设计规则
+    clause: "Fictiv 'Hole to edge'；Xometry 'Minimum Hole to Edge Distance'；Mate holes；Creo MIN_CUT_TO_BOUND"
+    requirement: 孔边到板边至少 2 倍板厚且不小于 0.062 in（1.575 mm），否则冲孔时板边鼓出或撕裂
+    value: {per_thickness: 2, at_least: 1.575}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S04, S08, S09, S12, S13, S05, S10]
+    note: >-
+      Fictiv"≥2× thickness (min 0.062″)"（0.062 in = 1.575 mm）；Xometry 能力页 2× MT、Xometry Asia 2x；Mate"Minimum 2 times material thickness"；Creo 默认 MIN_CUT_TO_BOUND = 2·T。
+      不同的：Protolabs 按厚度给绝对值——板厚 ≤0.036 in（0.914 mm）时 ≥0.062 in（1.574 mm），更厚时 ≥0.125 in（3.175 mm），对 0.9~1.6 mm 板比本条更严；
+      Xometry Sheet Cutting Tips 写"2X MT or 0.125″, whichever is smaller"（比本条宽松）。
+    next_step: 把孔往板内移，使孔边距 ≥ 2×板厚（1.5 mm 板 ≥ 3 mm）；或把孔改成开口槽
+
+  - id: hole.spacing.min
+    title: 孔边到孔边最小距离
+    standard: 厂商设计指南（Mate 冲头厂商）
+    clause: "Mate Punching Techniques - Holes"
+    requirement: 相邻两孔孔边净距至少 2 倍板厚，否则冲孔相互拉扯变形
+    value: {per_thickness: 2}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S12, S08, S10, S11, S13, S03]
+    note: >-
+      Mate"Minimum 2 times material thickness between holes"。冲突：Xometry 能力页"Minimum Hole to Hole Distance 6× MT"、Machine Design（Xometry）"at least 6 times"，
+      但 Xometry Sheet Cutting Tips 又写"6X MT or 0.125″, whichever is smaller"（即一般厚度下封顶 3.175 mm）；Creo 默认 MIN_DIST_BTWN_CUTS = 5·T；
+      JLCCNC（激光）只要求孔间距 ≥ 1 mm。6t 太严且 Xometry 自己也封顶，取冲头厂商 Mate 的 2t（冲压工艺的物理限值），来源冲突大，verified: false。
+      若按 Xometry 下单，请人工按 min(6t, 3.175 mm) 复核。
+    next_step: 拉开孔距到 2×板厚 以上；或把挤在一起的小孔合并成一个长圆孔
+
+  - id: hole.diameter.min
+    title: 冲孔最小孔径
+    standard: 厂商设计指南（Mate / Protolabs / Fictiv / JLCCNC）
+    clause: "Mate 最小冲孔直径（非导向模具）；Protolabs Holes and Slots；Fictiv Min hole Ø；JLCCNC 最小切割孔径"
+    requirement: 冲孔直径不小于（材料系数×板厚）且不小于 1 mm，否则冲头易断
+    by: material
+    value:
+      SPCC: {per_thickness: 1.0, at_least: 1.0}
+      Q235: {per_thickness: 1.0, at_least: 1.0}
+      SECC: {per_thickness: 1.0, at_least: 1.0}
+      SUS304: {per_thickness: 2.0, at_least: 1.0}
+      AL5052: {per_thickness: 1.0, at_least: 1.0}
+      AL6061: {per_thickness: 1.0, at_least: 1.0}
+      H62: {per_thickness: 1.0, at_least: 1.0}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S12, S05, S04, S03, S11, S18]
+    note: >-
+      Mate（冲头/孔径与板厚比）：非导向模具 铝 0.75t、低碳钢 1t、不锈钢 2t；全导向模具 铝 0.5t、低碳钢 0.75t、不锈钢 1t。
+      Protolabs"a minimum of material thickness in diameter"；Fictiv"1.0× thickness (min 0.031″)"；Machine Design（Xometry）孔径至少等于板厚、高强材料要更大；RapidDirect 孔径至少等于板厚。
+      JLCCNC（激光切割）"至少为板厚的一半"且"≥ 1 mm"。取值：钢、铝取 1.0t（铝按 Protolabs/Fictiv 通用值，比 Mate 0.75t 保守）；SUS304 取 Mate 非导向 2t（Protolabs 通用值只要 1t，冲突）；
+      H62 无专门数据，用通用 1.0t；at_least 1.0 取 JLCCNC 下限（比 Fictiv 0.031 in = 0.79 mm 保守）。激光切割可做到更小孔，本条按冲孔工艺判断。
+    next_step: 把孔径加大到 材料系数×板厚 以上；做不到时注明改用激光切割或钻孔
+
+  - id: bend.relief.min
+    title: 折弯让位槽（止裂槽）最小尺寸
+    standard: 厂商设计指南（Fictiv / Protolabs / Xometry）+ 金属加工杂志文章（工艺缺口）
+    clause: "Fictiv RELIEF WIDTH/DEPTH；Protolabs Bend Relief；金属加工 3.5 工艺缺口"
+    requirement: 折弯边没有贯通到板边时开让位槽，槽宽 ≥ 1.5t（且 ≥ 0.762 mm），槽深 ≥ 2t + r
+    value:
+      width: {per_thickness: 1.5, at_least: 0.762}
+      depth: {per_thickness: 2, per_radius: 1}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S15, S04, S07, S09, S11, S08, S17]
+    note: >-
+      量法：槽宽沿折弯线方向量；槽深从基板外缘（相邻弯边外表面所在线）垂直折弯线向基板内量到槽底。
+      各家：金属加工文章"工艺缺口"宽 ≥1.5t、深 ≥2.0t + R（最严，取为 value）；Fictiv 宽"Material thickness or 0.030″, whichever greater"、深"1.5× material thickness minimum"；
+      Protolabs 宽至少 0.030 in（0.762 mm），要越过折弯半径末端至少 0.015 in（0.381 mm），例：0.10 in 板 + 0.030 in = 0.13 in（即深 ≈ t + r）；
+      Xometry 宽至少等于板厚、长度大于折弯半径；Xometry 能力页 Relief Cuts 1× MT；PCBWay 宽"slightly wider than the material thickness"。
+      at_least 0.762 取 Protolabs/Fictiv 的最小宽度。主值来自网站文章、各家不一致，verified: false。
+    next_step: 在折弯线两端开矩形或圆头让位槽，槽宽 ≥ 1.5×板厚、槽深 ≥ 2×板厚 + 内半径；或把折弯边延伸到板边免开槽
+
+  # ---------------- 未注公差（planned / manual） ----------------
+  - id: tolerance.linear.general
+    title: 线性尺寸未注公差（GB/T 1804）
+    standard: GB/T 1804-2000
+    clause: "表1 线性尺寸的极限偏差数值；表2 倒圆半径和倒角高度尺寸的极限偏差数值"
+    requirement: 未注公差的线性尺寸按 f/m/c/v 等级取极限偏差，在技术要求中注明如"GB/T 1804-m"
+    value:
+      ranges: [[0.5, 3], [3, 6], [6, 30], [30, 120], [120, 400], [400, 1000], [1000, 2000], [2000, 4000]]
+      f: [0.05, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, null]
+      m: [0.1, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2]
+      c: [0.2, 0.3, 0.5, 0.8, 1.2, 2, 3, 4]
+      v: [null, 0.5, 1, 1.5, 2.5, 4, 6, 8]
+      fillet_chamfer:
+        ranges: [[0.5, 3], [3, 6], [6, 30], [30, null]]
+        f_m: [0.2, 0.5, 1, 2]
+        c_v: [0.4, 1, 2, 4]
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S21]
+    note: >-
+      数值为 ±（对称偏差），null 表示该段不规定。与教材表2.13/2.14 逐项核对（PDF 文字层排版错位，按列对齐后一致）；与 gb-drawing.yaml 的 tolerance.general 一致。
+      钣金件下料尺寸更常用冲压件专用标准，见 tolerance.stamping.linear；图纸技术要求里写清用哪个标准和等级。
+    next_step: 在技术要求里写"未注线性尺寸公差按 GB/T 1804-m"（钣金常用 m 或 c）；需要更紧的尺寸单独标公差
+
+  - id: tolerance.stamping.linear
+    title: 冲压件尺寸公差 / 未注公差（GB/T 13914、GB/T 15055）
+    standard: GB/T 13914-2013；GB/T 15055-2007
+    clause: "GB/T 13914 3.1 公差等级、表1/表2、附录A 表A.1/A.2；GB/T 15055 第3章、表1~表3"
+    requirement: 冲压件尺寸公差分 ST1~ST11 共 11 级；未注公差的冲裁尺寸、成形尺寸、圆角半径按 GB/T 15055 的 f/m/c/v 四级取极限偏差
+    value:
+      gb13914_grades: [ST1, ST2, ST3, ST4, ST5, ST6, ST7, ST8, ST9, ST10, ST11]
+      gb15055_grades: [f, m, c, v]
+      tables: null
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S23, S24]
+    note: >-
+      GB/T 13914-2013 预览确认：冲裁件尺寸公差分 11 级 ST1~ST11（ST 表示冲裁件尺寸公差），区分平面冲裁件（2.1）与成形冲压件（2.2），等级选用见附录A 表A.1；表1/表2 数值预览未给出。
+      GB/T 15055-2007 节选确认：未注公差的冲裁尺寸、成形尺寸、冲裁圆角半径和角度分 f（精密）、m（中等）、c（粗糙）、v（最粗）四级，成形圆角半径不分级；
+      表1（冲裁线性尺寸）、表2（成形线性尺寸）、表3（圆角半径）数值在节选中被隐去。检索提示 GB/T 15055 已有 2021 版替代 2007 版，未核新版。
+      数值表未拿到原文，tables 留空，待购买/查阅全文后补。
+    next_step: 技术要求写"未注尺寸公差按 GB/T 15055-m"（或按工厂能力约定），关键装配尺寸单独标公差
+
+  - id: tolerance.stamping.angle
+    title: 冲压件角度公差（GB/T 13915）
+    standard: GB/T 13915-2013
+    clause: "表1 冲裁角度公差（按短边长度 L 分段）；3.2 弯曲角度公差 BT1~BT5（数值未见）"
+    requirement: 冲裁角度公差按短边长度 L 和等级 AT1~AT6 取值；弯曲角度另按 BT1~BT5
+    value:
+      short_side_ranges: [[0, 10], [10, 25], [25, 63], [63, 160], [160, 400], [400, 1000], [1000, null]]
+      unit: deg
+      AT1: [0.6667, 0.5, 0.3333, 0.2, 0.0833, 0.0667, null]
+      AT2: [1.0, 0.6667, 0.5, 0.3333, 0.2, 0.1, 0.0667]
+      AT3: [1.3333, 1.0, 0.6667, 0.5, 0.3333, 0.2, 0.1]
+      AT4: [2.0, 1.3333, 1.0, 0.6667, 0.5, 0.3333, 0.2]
+      AT5: [3.0, 2.0, 1.3333, 1.0, 0.6667, 0.5, 0.3333]
+      AT6: [4.0, 3.0, 2.0, 1.3333, 1.0, 0.6667, 0.5]
+      bend_grades: [BT1, BT2, BT3, BT4, BT5]
+    check: planned
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S22]
+    note: >-
+      原表以度分表示，换算为度（40′=0.6667°）。原文（英文预览）逐行：AT1 40′/30′/20′/12′/5′/4′/—；AT2 1°/40′/30′/20′/12′/6′/4′；AT3 1°20′/1°/40′/30′/20′/12′/6′；
+      AT4 2°/1°20′/1°/40′/30′/20′/12′；AT5 3°/2°/1°20′/1°/40′/30′/20′；AT6 4°/3°/2°/1°20′/1°/40′/30′。
+      预览文字有排版乱码，AT1 在 160~400 段读作 5′（按相邻等级规律疑为 6′），未能与中文原文核对；
+      钣金最关心的弯曲角度公差 BT1~BT5 数值预览未给出。故 verified: false。表中是公差带宽度还是 ± 值也需看原文确认。
+    next_step: 折弯角度有装配要求时单独标注（如 90°±0.5°），其余按工厂能力（常见 ±1°，见 bend.angle.tolerance）
+
+  - id: bend.angle.tolerance
+    title: 折弯角度加工能力（厂商）
+    standard: 厂商设计指南（Protolabs / JLCCNC / Fictiv）
+    clause: "Protolabs Bend Radii and Flanges；JLCCNC 公差表；Fictiv Bend Tol"
+    requirement: 一般钣金厂折弯角度能保证约 ±1°，更紧要单独标注并与工厂确认
+    value: {plus_minus: 1.0}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S05, S03, S04]
+    note: "Protolabs \"+/- 1 degree tolerance on all bend angles\"；JLCCNC 折弯角度 +1.0°（原文只写正号）；Fictiv Bend Tol 0.5°–1°。"
+    next_step: 需要比 ±1° 更紧的角度时在图上单独标注并在下单前与工厂确认
+
+  - id: tolerance.fabrication.practice
+    title: 钣金尺寸加工能力（厂商）
+    standard: 厂商设计指南（Protolabs / JLCCNC）
+    clause: "Protolabs Tolerances on One Surface / Across Bends；JLCCNC 公差表"
+    requirement: 同一平面内与跨折弯的尺寸公差能力不同，跨越的折弯越多公差越大
+    value:
+      protolabs_mm:
+        thickness_split: 3.3
+        one_surface: {edge_to_edge: [0.13, 0.38], edge_to_hole: [0.13, 0.38], hole_to_hole: [0.13, 0.38], bend_to_hole: [0.38, 0.635], bend_to_edge: [0.25, 0.508], bend_to_bend: [0.38, 0.635]}
+        across_bends: {edge_or_hole_to_formed_feature: [0.25, 0.508], across_2_bends: [0.38, 0.635], across_3plus_bends: [0.76, 1.016]}
+      jlccnc_mm: {general: 0.2, cutting: 0.1, bending: 0.3, punching: 0.1, hole_diameter: 0.1}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S05, S03]
+    note: >-
+      protolabs_mm 每项 [板厚 < 0.13 in, 板厚 > 0.13 in]（0.13 in ≈ 3.3 mm），均为 ± 值，由原文英寸值换算。JLCCNC 均为 ±。
+      用于提醒学员：跨多道折弯的尺寸不要标得比 ±0.4~1.0 mm 更紧。
+    next_step: 把关键配合尺寸尽量放在同一平面内标注，避免跨多道折弯标紧公差
+
+  # ---------------- 展开与折弯工艺 ----------------
+  - id: bend.allowance.formula
+    title: 展开计算（折弯补偿）
+    standard: 厂商设计指南（PCBWay）/ 课件（METU）
+    clause: "PCBWay K-factor and bend allowance；METU BA/BD 定义"
+    requirement: 展开长度 = 各直边长度 + Σ BA，BA = π·(R + K·T)·A/180（R 内半径、T 板厚、A 折弯角度°、K 见 bend.k_factor）
+    value: {formula: "BA = pi*(R + K*T)*A/180"}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S17, S16]
+    note: >-
+      K = t/T，t 为内表面到中性层的距离。直边长度按"到折弯切线"量取时用 BA 相加；若按外形尺寸（到外交点）量取，需改用折弯扣除 BD（METU 课件列了 BD 符号，未给公式，本条不收）。
+      角度 A 是板料转过的角度（90° 弯 A = 90）。
+    next_step: 展开图交给工厂前写明所用 K 因子或请工厂按其折弯表重新展开
+
+  - id: bend.v_die.width
+    title: 折弯下模 V 槽宽度与对应最小翻边
+    standard: 折弯机厂商指南（Bystronic）
+    clause: "Rules of press brake tool selection"
+    requirement: V 槽宽约取 8 倍板厚（不小于 5 倍）；空气折弯内半径约为 V 宽的 16%；某 V 槽能折的最小翻边约为 V 宽的 77%
+    value: {v_per_thickness: 8, v_min_per_thickness: 5, inside_radius_per_v: 0.16, min_flange_per_v: 0.77}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S20]
+    note: >-
+      原文："the V-die opening should be 8 times the material thickness"；"approximately 16 percent of the V-die opening"；"approximately 77 percent of its opening"；V 宽小于 5 倍板厚会影响角度精度。
+      推论（derived，未在原文）：V = 8t 时自然内半径 ≈ 1.28t、最小翻边 ≈ 6.2t，比 bend.flange.min 的 4t 更严——短翻边要换窄 V 槽，内半径也随之变小。
+    next_step: 翻边做不到 0.77×V 时，与工厂确认可用的窄 V 槽，或加长翻边
+
+  - id: hem.min
+    title: 压死边（折边/卷边）尺寸
+    standard: 厂商设计指南（Protolabs / Fictiv / RapidDirect）+ 金属加工杂志文章
+    clause: "Protolabs Hems；Fictiv MIN FLANGE Hems；RapidDirect Hems；金属加工 打死边"
+    requirement: 压死边内径不小于板厚，回折长度不小于 6 倍板厚
+    value:
+      inside_diameter: {per_thickness: 1}
+      return_length: {per_thickness: 6}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S05, S04, S18, S15]
+    note: >-
+      Protolabs 最小内径 = 板厚、回折长度 6× 板厚；Fictiv Hems 5×；RapidDirect 内径 = 板厚、回折长度 4×；金属加工文章打死边 L ≥ 3.5t + R（R 为前道折弯内半径）。取最严的 6t，来源不一致，verified: false。
+    next_step: 把压死边回折长度加到 6×板厚 以上，或与工厂确认其压平模具的最小尺寸
+
+  # ---------------- 其他特征 ----------------
+  - id: hardware.clinch.edge_distance
+    title: 压铆件（压铆螺母/螺柱）孔中心到板边距离
+    standard: 紧固件厂商目录（PEM）+ 厂商设计指南（Fictiv / Protolabs）
+    clause: "PEM 产品目录 Min. Dist. Hole C/L to Edge；Protolabs Bend Relief and Hardware"
+    requirement: 压铆件安装孔中心到板边的距离不小于该型号目录值，板厚不小于目录最小板厚
+    value:
+      lookup: catalog
+      example_CLA-M3-2: {min_sheet_thickness: 1.4, hole_diameter: 4.75, hole_cl_to_edge_min: 5.6}
+    check: manual
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S25, S05, S04]
+    note: >-
+      没有通用公式，按具体型号查目录。例：PEM CLA-M3-2 最小板厚 1.4 mm、板上孔 4.75 mm（+0.08）、孔中心到边最小 5.6 mm。
+      Protolabs 也要求按 PEM 目录"min. distance hole C/L to edge"取值；Fictiv 写"PEM: min edge 2.5× hole Ø"（未说明从孔中心还是孔边量，未采用）。
+      拉铆螺母/拉铆钉孔边距、压铆件到折弯的距离未找到可核数据，见 hardware.blind_rivet.edge_distance。
+    next_step: 按所选压铆件型号查目录，把安装孔移到"孔中心到板边 ≥ 目录值"的位置，板厚不够就换型号
+
+  - id: hardware.blind_rivet.edge_distance
+    title: 拉铆孔（拉铆螺母/拉铆钉）孔边距
+    standard: 待查（未找到可核来源）
+    clause: "—"
+    requirement: 拉铆孔到板边、到折弯的距离应满足拉铆件厂商要求
+    value: null
+    check: manual
+    severity: info
+    basis: practice
+    verified: false
+    sources: []
+    note: 本次未打开到可核对的拉铆件厂商数据页，不给数值。可参考所选拉铆件厂商目录的孔径和边距要求。
+    next_step: 按拉铆件厂商目录确认孔径和孔边距
+
+  - id: hole.flanged
+    title: 翻孔（抽孔）尺寸
+    standard: 待查（未找到可核来源）
+    clause: "—"
+    requirement: 翻孔高度、预冲孔径与板厚的关系按冲压手册或工厂能力确定
+    value: null
+    check: manual
+    severity: info
+    basis: practice
+    verified: false
+    sources: []
+    note: 本次找到的翻孔/抽孔数据都在图片表格里，未能核对，不给数值。常见做法是攻丝翻孔按螺纹规格查工厂抽孔表。
+    next_step: 需要翻孔攻丝时按工厂抽孔表定预冲孔径和翻边高度
+
+  - id: emboss.depth.max
+    title: 压筋/压凸深度
+    standard: 厂商设计指南（RapidDirect）
+    clause: "RapidDirect Design Guide 'Embossment'"
+    requirement: 压凸深度不宜超过板厚的 50%（来源原话，含义见 note）
+    value: {per_thickness: 0.5}
+    check: manual
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S18, S15]
+    note: >-
+      RapidDirect 原文"no more than 50% of the sheet metal thickness"，语义不清（可能指局部减薄量），只作提示。
+      金属加工文章：冲压凸起/凹入的宽度和深度一般不小于 1.5t（针对冲裁轮廓的凸出/凹入，非压筋）。压筋的筋宽、筋距、筋到边距离未找到可核数据。
+    next_step: 压筋/压凸尺寸与工厂确认其现有模具
+
+  - id: cut.notch_tab.min
+    title: 缺口与凸舌最小尺寸
+    standard: 厂商设计指南（Protolabs / RapidDirect）
+    clause: "Protolabs Notches and Tabs；RapidDirect notches and tabs"
+    requirement: 缺口宽 ≥ max(t, 1.016 mm)、长 ≤ 5 倍宽；凸舌宽 ≥ max(2t, 3.2 mm)、长 ≤ 5 倍宽
+    value:
+      notch_width: {per_thickness: 1, at_least: 1.016}
+      notch_length_max_per_width: 5
+      tab_width: {per_thickness: 2, at_least: 3.2}
+      tab_length_max_per_width: 5
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S05, S18]
+    note: Protolabs 缺口最小为 max(板厚, 0.04 in = 1.016 mm)、凸舌最小为 max(2×板厚, 0.126 in = 3.200 mm)，最大长度均为宽度的 5 倍。RapidDirect 缺口宽 > 1.5×板厚、长 > 5×板厚（与 Protolabs 不一致），verified false。
+    next_step: 加宽缺口/凸舌或缩短其长度
+
+  - id: cut.corner_radius.min
+    title: 内外轮廓转角圆角
+    standard: 厂商设计指南（Xometry / RapidDirect）
+    clause: "Xometry Design Guidelines 'Corner Fillets'；RapidDirect corner fillets"
+    requirement: 轮廓转角加圆角，半径不小于 0.5 倍板厚
+    value: {per_thickness: 0.5}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S08, S18, S15]
+    note: Xometry 能力页 Corner Fillets 0.5× MT；金属加工文章冲裁圆角 R ≥ 0.5t；RapidDirect 写至少等于板厚（更严，冲突）。
+    next_step: 给尖角加 R ≥ 0.5×板厚 的圆角
+
+  - id: hole.countersink
+    title: 沉头孔
+    standard: 厂商设计指南（Xometry / Protolabs / Fictiv）
+    clause: "Xometry Design Guidelines；Protolabs Countersinks；Fictiv Countersink"
+    requirement: 沉头孔到其他特征的距离、沉头深度与板厚匹配，角度用标准值
+    value:
+      feature_to_countersink_min: {per_thickness: 8}
+      depth_min: {per_thickness: 0.6}
+      angles_deg: [82, 90, 100, 120]
+      major_diameter_range: [2.286, 12.7]
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S08, S05, S04]
+    note: Xometry 特征到沉头孔 ≥ 8× MT、沉头深度 ≥ 0.6× MT；Protolabs 沉头大径 0.090~0.500 in（2.286~12.7 mm），标准角 82°/90°/100°/120°；Fictiv 82° 或 100°、最大深度为板厚的 60–70%。各家角度与深度要求不完全一致。
+    next_step: 薄板（< 1.5 mm）尽量不用沉头孔，改用压铆或平头铆接；必须用时角度选 90° 并与工厂确认
+
+  - id: burr.direction
+    title: 毛刺方向标注
+    standard: 工程约定
+    clause: "—"
+    requirement: 冲裁/剪切件在图上注明毛刺朝向（如"毛刺朝内/朝非外观面"），外观面和配合面不留毛刺
+    value: null
+    check: manual
+    severity: info
+    basis: convention
+    verified: false
+    sources: []
+    note: 本次未找到给出毛刺方向数值或强制规定的可核来源，仅作工程约定提示（GB/T 15055/13914 原文未核）。
+    next_step: 在技术要求里写"去毛刺，毛刺朝向非外观面"

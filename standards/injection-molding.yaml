@@ -1,0 +1,707 @@
+# 注塑件可制造性（DFM）规则包（数据，不写死在代码里）。格式说明见同目录 README.md。
+# 键名与具体厂商无关（wall.* / draft.* / undercut.* / radius.* / rib.* / boss.* / hole.* / lip.* / screw.* / snapfit.* …），
+# 检查器只按键取值。注塑没有统一的国家标准条文，这里的数值几乎都是加工厂商/材料厂商设计指南的经验值（basis: practice）。
+# 每个数值都有出处（sources 里的编号）；verified: false 表示"厂商之间数值不一致 / 只有二手网页 / 由别的规则推导"，待人核对。
+
+pack:
+  id: injection-molding
+  title: 注塑件结构设计（DFM）规则包
+  kind: molding
+  version: 0.1.0
+  updated: "2026-12-12"
+  units: {length: mm, angle: deg}
+  note: >-
+    覆盖名义壁厚、壁厚均匀、拔模、倒扣、圆角、加强筋、螺丝柱、成型孔、止口，以及收缩率、自攻螺丝底孔、卡扣应变、
+    文字、浇口/熔接线等。数值来自 Protolabs、Protolabs Network（原 Hubs）、Fictiv、Xometry、HLH Rapid、Stratasys Direct
+    等加工厂商设计指南和 DuPont、Envalior、Bayer（现 Covestro）等材料厂商设计手册；都是经验值，不是标准条文。
+    厂商之间数值不一致时取较保守的值，并在 note 里列出各家数值。check: auto 由检查器自动查；manual 需人工判断；planned 先收数值。
+    t 一律指相邻处的名义壁厚（mm），D 指孔径（mm）。
+
+# 检查容差：工程约定，不是厂商数值。检查器所有比较都用这里的容差。
+tolerances:
+  length: {value: 0.01, unit: mm, note: 壁厚、圆角、孔距、间隙等长度与限值的比较容差（抵消 CAD 浮点与网格化误差），不是制造公差}
+  angle:  {value: 0.05, unit: deg, note: 拔模角与限值的比较容差（抵消法向量计算误差）}
+
+sources:
+  S01: {title: "Protolabs Design Guidelines: Plastic Injection Molding（壁厚表、拔模表、公差）", url: "https://protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines", accessed: "2026-12-12", reliability: vendor_guide}
+  S02: {title: "Protolabs Design Tip: Injection Molding Wall Thickness Guidelines（Plastic Wall Thickness Chart、40~60% 规则）", url: "https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/", accessed: "2026-12-12", reliability: vendor_guide}
+  S03: {title: "Protolabs Design Tip: Plastic Boss Design on Molded Parts", url: "https://www.protolabs.com/resources/design-tips/plastic-boss-design-on-molded-parts/", accessed: "2026-12-12", reliability: vendor_guide}
+  S04: {title: "Protolabs《Definitive Guide to Injection Molding》2022（8 Moldability Mistakes、Shutoff、Text、Mold Texturing）", url: "https://Protolabs.com/media/l1lnjwew/pl_im-definitive_guide_2022-r4.pdf", accessed: "2026-12-12", reliability: vendor_guide}
+  S05: {title: "Protolabs Design Tip: Design Stronger Molded Parts with Ribs, Gussets, and Durable Materials", url: "https://www.protolabs.com/resources/design-tips/design-stronger-molded-parts/", accessed: "2026-12-12", reliability: vendor_guide}
+  S06: {title: "Protolabs Network（原 Hubs）Injection molding design guide", url: "https://www.hubs.com/knowledge-base/how-design-parts-injection-molding/", accessed: "2026-12-12", reliability: vendor_guide}
+  S07: {title: "Fictiv Injection Molding Specifications（材料壁厚、拔模、筋/柱、收缩率）", url: "https://www.fictiv.com/specifications/injection-molding", accessed: "2026-12-12", reliability: vendor_guide}
+  S08: {title: "Fictiv: Draft and Texture in Plastic Injection Molded Parts", url: "https://www.fictiv.com/articles/draft-and-texture-in-plastic-injection-molded-parts", accessed: "2026-12-12", reliability: vendor_guide}
+  S09: {title: "Xometry: Plastic Ribs for Injection Molding Design", url: "https://www.xometry.com/resources/injection-molding/plastic-ribs-for-injection-molding-design/", accessed: "2026-12-12", reliability: vendor_guide}
+  S10: {title: "HLH Rapid: How to Design Ribs for Injection Moulding", url: "https://hlhrapid.com/knowledge/rib-design-guide-injection-moulding/", accessed: "2026-12-12", reliability: vendor_guide}
+  S11: {title: "HLH Rapid: Injection Moulding Bosses Design", url: "https://hlhrapid.com/knowledge/bosses-design-guide-injection-moulding/", accessed: "2026-12-12", reliability: vendor_guide}
+  S12: {title: "Stratasys Direct《Injection Molding Design Guidelines》2017（PDF）", url: "https://stratasys.com/siteassets/sdm/resources/design-guidelines/injection-molding/injection_molding_design_guidelines_2017.pdf", accessed: "2026-12-12", reliability: vendor_guide}
+  S13: {title: "DuPont《General Design Principles for DuPont Engineering Polymers》Module I（斯泰伦博斯大学转载 PDF）", url: "https://academic.sun.ac.za/mad/catalogs/dfmguidelines/dupontgeneraldesignprinciples.pdf", accessed: "2026-12-12", reliability: vendor_guide}
+  S14: {title: "Envalior（原 DSM/朗盛高性能材料）Design Guide: Holes", url: "https://www.envalior.com/en-us/holes", accessed: "2026-12-12", reliability: vendor_guide}
+  S15: {title: "Bayer MaterialScience《Snap-Fit Joints for Plastics – A Design Guide》（MIT 课程页转载 PDF）", url: "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf", accessed: "2026-12-12", reliability: vendor_guide}
+  S16: {title: "TR Fastenings: Plas-Tech 30 installation guide and hole sizes（塑料用自攻螺丝孔径系数表）", url: "https://www.trfastenings.com/Knowledge-Base/Fasteners-for-Plastic/Plas-Tech-30-installation-guide", accessed: "2026-12-12", reliability: vendor_guide}
+  S17: {title: "TR Fastenings: Screws for Plastic to JIS – hole sizes", url: "https://www.trfastenings.com/Knowledge-Base/Fasteners-for-Plastic/Screws-for-Plastic-to-JIS", accessed: "2026-12-12", reliability: vendor_guide}
+  S18: {title: "技术邻《塑胶件的结构设计：止口篇》（转载自微信公众号，作者未署名）", url: "https://www.jishulink.com/post/1873327", accessed: "2026-12-12", reliability: website}
+
+rules:
+  # ---------------- 壁厚 ----------------
+  - id: wall.nominal
+    title: 名义壁厚推荐范围（按材料）
+    standard: 厂商设计指南（Protolabs、Fictiv）
+    clause: >-
+      S01 Wall Thickness 表（mm）；S07 Wall thickness by material
+    requirement: 名义壁厚应落在所用材料的推荐范围内；太薄充不满，太厚缩痕、空洞、周期长
+    by: material
+    value:
+      ABS: [1.2, 3.5]
+      PC: [1.016, 3.81]
+      PP: [0.889, 3.8]
+      PA: [0.8, 2.921]
+      POM: [0.762, 3.048]
+      PE: [0.762, 5.08]
+      PS: [0.889, 3.81]
+      PMMA: [0.635, 12.7]
+      PBT/PET: [0.635, 3.175]
+      PPS: [0.508, 4.572]
+      LCP: [0.762, 3.048]
+      PU: [2.032, 19.05]
+      LFT: [1.905, 25.4]
+    check: auto
+    severity: error
+    basis: practice
+    verified: false
+    sources: [S01, S02, S07]
+    note: >-
+      除 ABS/PC/PP/PA 外均逐字取自 S01 的 mm 表（Acetal→POM，Acrylic→PMMA，Polyester→PBT/PET，Polyurethane→PU，
+      Long-Fiber Reinforced Plastics→LFT）。ABS/PC/PP/PA 两家数值不同，取交集（保守）：Protolabs S01 为 ABS 1.143–3.556、
+      PC 1.016–3.81、PP 0.889–3.81、Nylon 0.762–2.921；Fictiv S07 为 ABS 1.2–3.5、PC 1.0–4.0、PP 0.8–3.8、Nylon 0.8–3.0。
+      另：Protolabs 自家两页 PP 下限不一致（S01 为 0.035 in/0.889 mm，S02 为 0.025 in），取 0.889。
+      PC/ABS 未找到能打开的厂商原页数值（Covestro 设计手册 403 打不开），暂不支持，检查器会报"规则包不支持该材料"。
+      Protolabs 提示：大零件不要按下限设计。
+    next_step: 把名义壁厚调进该材料的推荐范围（如 ABS 取 1.5–2.5 mm）；局部太厚的地方掏空（coring）并用加强筋补刚度
+
+  - id: wall.uniformity
+    title: 壁厚均匀性
+    standard: 厂商设计指南（Fictiv、Protolabs）
+    clause: >-
+      S07 Wall thickness（Maintain uniform ±10%）；S02/S04 Mistake 2 Avoid Non-Uniform Wall Thickness
+    requirement: 局部壁厚相对名义壁厚的偏离不超过上限，避免缩痕、翘曲和内应力
+    value: {max_deviation: 0.10}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S07, S02, S04]
+    note: >-
+      两家口径不同，取保守值：Fictiv（S07）原文"Maintain uniform ±10%"；Protolabs（S02、S04）只给下限——必须变薄时，
+      薄处"no less than 40-60%"相邻壁厚（即最多减薄 40~60%）。0.10 会对很多有意的厚薄过渡报 warning，需人判断；
+      加强筋、螺丝柱按 rib.* / boss.* 单独检查，不应计入本条。
+    next_step: 把偏厚处掏空或把偏薄处加厚到名义壁厚 ±10% 内；确需变厚度时按 wall.transition 做 3 倍长度的渐变过渡
+
+  - id: wall.transition
+    title: 壁厚过渡斜率
+    standard: 厂商设计指南（Protolabs Network、Fictiv）
+    clause: >-
+      S06 Wall thickness（transition 3 × wall thickness difference）；S07（Transitions 3:1）
+    requirement: 壁厚变化处用倒角或圆角渐变，过渡长度不小于厚度差的 3 倍
+    value: {length_per_thickness_delta: 3}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S06, S07, S13]
+    note: S06 原文"length that is 3x the difference in thickness"；S07 原文"Transitions 3:1 ratio max"；DuPont S13 图 3.05 也示意渐变过渡（数值随排版丢失，未作依据）
+    next_step: 把台阶式变厚改成斜坡，斜坡长度 ≥ 3×(厚 - 薄)
+
+  # ---------------- 拔模 ----------------
+  - id: draft.min
+    title: 最小拔模角（含纹理加角）
+    standard: 厂商设计指南（Protolabs、Protolabs Network、Fictiv、DuPont）
+    clause: >-
+      S01 Draft 表；S06 Draft angles；S08 texture；S13 表 3.01 脚注
+    requirement: 沿开模方向的侧壁要有拔模角；有咬花/纹理时按纹深加大，要求角 = smooth + 纹深 / texture_step_mm × per_texture_step
+    value: {smooth: 1.0, texture_step_mm: 0.025, per_texture_step: 1.5}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S01, S06, S08, S13, S04, S07, S12]
+    note: >-
+      光面：Protolabs S01"MOST SITUATIONS 2°"（另有 VERTICAL FACES 0.5°）、Hubs S06"A minimum draft angle of 2° is recommended"、
+      Fictiv S07 推荐 2°–3°；DuPont S13 按材料与深度只要 0°–1°，Stratasys S12 为 1–2°。下限取 1°（低于 1° 报警告），推荐值 2°在报告里提示；编排者 2026-12-12 裁决：2° 是"推荐"不是"最小"。
+      纹理：Fictiv S08 原文"add 1.5° of draft per 0.001” or 0.025 mm of textured depth"；DuPont S13"add 1° draft per 0,025 mm depth of texture"；
+      Protolabs S04 对深纹为 1° / 0.0127–0.0152 mm（约合 1.6–2.0° / 0.025 mm）；Stratasys S12 写"1.5 degrees per 0.25mm"（疑为 0.025 之误）；
+      Hubs S06 只说纹理面另加 1–2°。取 1.5° / 0.025 mm（Fictiv），对激光深纹（>0.076 mm）偏松，需人判断。
+      深腔另见 draft.depth。
+    next_step: 把侧壁拔模加到 ≥2°；咬花面按每 0.025 mm 纹深再加 1.5°（如 MT-11010 类细纹约 3°，皮纹/木纹 6°以上），加不了就改纹理或改分型
+
+  - id: draft.depth
+    title: 深腔拔模随深度增加
+    standard: 厂商设计指南（Protolabs、Protolabs Network）
+    clause: >-
+      S04 Mistake 1 Add Sufficient Draft；S06 Draft angles
+    requirement: 侧壁越深拔模越大；经验为每 25 mm（1 in）深度约 1°
+    value: {deg_per_25mm_depth: 1}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S04, S06, S08]
+    note: S04 原文"use 1-degree of draft per inch of depth"；S08"1 degree of draft per 1 inch of cavity depth"；S06 对高于 50 mm 的特征每 25 mm 加 1°（例：75 mm 高取 3°）
+    next_step: 深腔侧壁按 深度/25 mm × 1° 估算，取与 draft.min 中较大者
+
+  - id: draft.shutoff.min
+    title: 碰穿/插穿面拔模
+    standard: 厂商设计指南（Protolabs）
+    clause: >-
+      S01 Draft 表 MINIMUM FOR SHUT OFF；S04 Shutoff Angles
+    requirement: 模具碰穿（shutoff）面之间至少 3° 斜度，否则金属对磨、飞边、模具早损
+    value: 3
+    check: planned
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S04]
+    next_step: 把穿孔/卡扣窗口处的插穿面做成 ≥3° 斜面
+
+  # ---------------- 倒扣 ----------------
+  - id: undercut.none
+    title: 沿开模方向无倒扣
+    standard: 厂商设计指南（Protolabs、DuPont）
+    clause: >-
+      S04 Undercuts, Side-Actions, and Cams；S13 Undercuts / Holes and Coring
+    requirement: 沿开模方向不应有阻碍脱模的倒扣（凸起、侧孔、凹槽）；否则需滑块、斜顶或手工嵌件，增加模具成本
+    value: null
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S04, S13, S01]
+    note: S04"Whenever possible, eliminate undercuts"；S13 侧孔需"retractable core pins or split tools"，可用台阶/大斜度避免侧抽。少量倒扣可强脱，见 undercut.strip
+    next_step: 改分型或把侧孔改成碰穿/插穿结构（如卡扣下方开通孔），实在去不掉就在图上标出需滑块/斜顶
+
+  - id: undercut.strip
+    title: 强脱倒扣量
+    standard: 厂商设计指南（DuPont、Protolabs Network）
+    clause: >-
+      S13 Undercuts（DELRIN / ZYTEL / Reinforced Resins）；S06 Undercuts
+    requirement: 圆形倒扣在材料够韧时可强脱，倒扣量按直径百分比限制并做导角
+    by: material
+    value:
+      POM: 0.05
+      PA: [0.06, 0.10]
+      glass_reinforced: 0.01
+      flexible_default: 0.05
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S13, S06]
+    note: >-
+      S13：DELRIN（POM）"less than 5% of the diameter and are beveled"；ZYTEL（PA）"6%-10% undercut usually can be stripped"；
+      玻纤增强"limited to 1% if stripping from a 40°C mould; or 2% from a 90°C mould"。S06：PP、HDPE、尼龙等柔性料可到直径的 5%，导角 30°~45°。
+      flexible_default 为 S06 的通用值；各家口径不完全相同，待人核对。
+    next_step: 倒扣量超限就改滑块/斜顶，或把倒扣做成圆形并加 30°~45° 导角
+
+  # ---------------- 圆角 ----------------
+  - id: radius.inner.min
+    title: 内圆角下限
+    standard: 厂商设计指南（DuPont、Protolabs Network）
+    clause: >-
+      S13 Fillets and Radii（fillet radius = one-half wall thickness）；S06 Fillets
+    requirement: 内角倒圆，内圆角半径不小于 0.5 倍壁厚，降低应力集中、改善流动
+    value: {per_thickness: 0.5}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S13, S06]
+    note: S13"fillet radius should equal one-half the wall thickness"，更大的圆角对降应力帮助不大；S06"Add a fillet equal to 0.5x the wall thickness to internal corners"
+    next_step: 内角加 R ≥ 0.5t 的圆角（t=2 mm 时 R1）
+
+  - id: radius.outer.min
+    title: 外圆角下限（= 内圆角 + 壁厚）
+    standard: 厂商设计指南（Protolabs Network、DuPont）
+    clause: >-
+      S06 Fillets；S13 图 3.02/3.03 Outside corner design
+    requirement: 外角倒圆，外圆角半径约为 1.5 倍壁厚（内圆角 0.5t + 壁厚 t），使转角处壁厚均匀
+    value: {per_thickness: 1.5}
+    check: auto
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S06, S13]
+    note: S06"Add a fillet equal to 1.5x the wall thickness to external corners"；S13 图中标注 1,5 T 与 r = 0,5 T（PDF 排版文字提取不全，作旁证）
+    next_step: 外角圆角取 内圆角 + 壁厚（t=2 mm、内 R1 时外 R3）
+
+  - id: corner.sharp
+    title: 尖角最小圆角
+    standard: 厂商设计指南（DuPont）
+    clause: >-
+      S13 Fillets and Radii（图 3.08）
+    requirement: 即使要求锐边，转角也最好留 0.5 mm 圆角
+    value: 0.5
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S13]
+    note: S13"The minimum recommended radius for corners is 0,5 mm and is usually permissible even where a sharp edge is required"
+    next_step: 所有尖角至少倒 R0.5
+
+  # ---------------- 加强筋 ----------------
+  - id: rib.thickness
+    title: 筋厚与壁厚比
+    standard: 厂商设计指南（Protolabs）
+    clause: >-
+      S02/S05 rib-to-wall ratio；S06 Ribs；S07；S09；S10；S12
+    requirement: 筋根部厚度为相邻壁厚的 40%~60%，太厚背面缩痕，太薄难充填
+    value: {min_ratio: 0.4, max_ratio: 0.6}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S02, S05, S06, S07, S09, S10, S12]
+    note: >-
+      取 Protolabs 40%~60%（S02）。上限 60% 多家一致：Protolabs S05"no more than 60 percent"、Xometry S09、HLH S10、Stratasys S12（50~60%）；
+      Hubs S06 推荐 0.5×；Fictiv S07 为 50–65%（上限更松）。下限 0.4 只有 Protolabs 给出。未按材料分表（没查到分材料的厂商原页数值）。
+    next_step: 把筋根部厚度改为 0.4–0.6 倍壁厚（t=2 mm 时筋厚 0.8–1.2 mm）
+
+  - id: rib.height.max
+    title: 筋高上限（相对壁厚）
+    standard: 厂商设计指南（HLH Rapid）
+    clause: >-
+      S10 Rib height
+    requirement: 筋高不超过 3 倍名义壁厚，过高难充填、难脱模且易失稳；要更高刚度用多根矮筋
+    value: {max_ratio: 3}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S10, S06, S09, S12]
+    note: >-
+      HLH S10 原文"Rib height should not exceed 3 times the nominal wall thickness"。另一口径是相对筋厚：Hubs S06"height smaller than 3 × rib thickness"、
+      Xometry S09"3 times the rib thickness"、Stratasys S12"less than three times its thickness"——按筋厚 0.5–0.6t 折算只有 1.5–1.8t，比本条严得多。
+      两种口径并存，本条按壁厚取 3；按筋厚的口径另见 rib.height.max_to_rib。
+    next_step: 把筋高降到 ≤3t，或拆成两根较矮的筋
+
+  - id: rib.height.max_to_rib
+    title: 筋高上限（相对筋厚）
+    standard: 厂商设计指南（Protolabs Network、Xometry、Stratasys Direct）
+    clause: >-
+      S06 Ribs；S09；S12 Rib guidelines
+    requirement: 筋高小于 3 倍筋厚
+    value: {max_ratio_to_rib_thickness: 3}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S06, S09, S12]
+    note: 三家原文一致（S06"smaller than 3 × rib thickness"；S09"limited to 3 times the rib thickness"；S12"less than three times its thickness"）。DuPont S13 另提示筋高超过 5 倍筋厚且受压时要校核失稳
+    next_step: 筋太高就加厚到上限内或拆成多根矮筋
+
+  - id: rib.spacing.min
+    title: 加强筋间距
+    standard: 厂商设计指南（Xometry、HLH Rapid、Protolabs Network）
+    clause: >-
+      S09 rib spacing；S10 rib spacing；S06 Ribs
+    requirement: 平行筋之间至少 3 倍名义壁厚；筋与侧壁之间至少 4 倍筋厚
+    value: {per_thickness: 3, rib_to_wall_per_rib_thickness: 4}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S09, S10, S06]
+    note: Xometry S09"at least 2.5 to 3 times the nominal wall thickness"；HLH S10"at least 2 to 3 times"；取 3（保守）。筋到侧壁：Hubs S06"min. distance between ribs and walls of 4 × rib thickness"
+    next_step: 加大筋间距，模具上两筋之间的钢料太薄会难加工、难冷却
+
+  - id: rib.draft.min
+    title: 加强筋拔模（每侧）
+    standard: 厂商设计指南（HLH Rapid、Stratasys Direct、Xometry）
+    clause: >-
+      S10 Rib draft；S12 Rib draft；S09
+    requirement: 筋两侧各至少 0.5° 拔模
+    value: 0.5
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S10, S12, S09]
+    note: HLH S10"at least 0.5 degrees on each side"；Stratasys S12"minimum of 0.25 to 0.5 degree of draft per side"；Xometry S09"between 0.5 and 1.5 degrees"。取 0.5
+    next_step: 筋侧面加 ≥0.5° 拔模（注意拔模后筋顶不要薄于 0.5 mm 左右）
+
+  - id: rib.root_radius
+    title: 筋根部圆角
+    standard: 厂商设计指南（Fictiv、Protolabs Network、HLH Rapid）
+    clause: >-
+      S07 Fillet at rib base；S06 Ribs；S10；S09
+    requirement: 筋根部倒圆，半径不小于 0.25 倍壁厚，同时不要大到使根部变厚
+    value: {min_per_thickness: 0.25}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S07, S06, S10, S09]
+    note: Fictiv S07"Fillet at rib base ≥0.25× wall"；Hubs S06 为大于 1/4 筋厚；HLH S10 与 Xometry S09 写"0.5 to 1 times the thickness of the part wall"（偏大，会加厚根部），口径冲突
+    next_step: 筋根部加 R ≈ 0.25–0.5t
+
+  # ---------------- 螺丝柱 ----------------
+  - id: boss.od
+    title: 螺丝柱外径与孔径
+    standard: 厂商设计指南（DuPont、Fictiv）
+    clause: >-
+      S13 Bosses；S07 Boss OD
+    requirement: 螺丝柱外径不小于 2 倍孔径，保证强度
+    value: {min_ratio_to_hole: 2}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S13, S07, S06]
+    note: >-
+      S13"outside diameter of a boss should be 2 to 3 times the hole diameter"；S07"Boss OD: 2× internal Ø"。Hubs S06 以螺丝公称直径为基准（OD = 2× 螺丝直径），自攻螺丝另见 screw.self_tapping.boss_od
+    next_step: 外径加到 ≥2 倍孔径；同时检查 boss.wall.max，外径太大会造成缩痕
+
+  - id: boss.wall.max
+    title: 螺丝柱壁厚上限
+    standard: 厂商设计指南（Protolabs、Stratasys Direct、HLH Rapid、Fictiv）
+    clause: >-
+      S03；S12 Bosses；S11；S07
+    requirement: 螺丝柱壁厚（(外径 - 内径)/2）不超过名义壁厚的 60%，防止背面缩痕
+    value: {max_ratio: 0.6}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S03, S12, S11, S07]
+    note: Protolabs S03 为 40%~60%；Stratasys S12"less than 60 percent of the nominal wall"；HLH S11"60% of the nominal wall"；Fictiv S07"Wall 60% nominal"。S12 补充：不在外观面时可加厚以承受自攻螺丝应力
+    next_step: 柱壁减到 ≤0.6t（外观面背后尤其要满足）；强度不够时加加强筋/连筋到侧壁，而不是加厚柱壁
+
+  - id: boss.height.max
+    title: 螺丝柱高度上限
+    standard: 厂商设计指南（HLH Rapid）
+    clause: >-
+      S11 Height
+    requirement: 螺丝柱高度小于 3 倍外径；更高时用连筋或从对面壳体做柱
+    value: {max_ratio_to_od: 3}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S11]
+    note: S11"height of boss should be less than 3 times the outer diameter"
+    next_step: 降低柱高，或用加强筋把柱连到侧壁
+
+  - id: boss.root_radius
+    title: 螺丝柱根部圆角
+    standard: 厂商设计指南（HLH Rapid、Stratasys Direct）
+    clause: >-
+      S11 Base radius；S12 Bosses
+    requirement: 柱根部倒圆，半径取 0.25~0.5 倍名义壁厚
+    value: [0.25, 0.5]
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S11, S12]
+    note: 值为 per_thickness 范围。S11"0.25 to 0.5 times the nominal wall thickness"；S12"minimum of 0.25 X thickness"
+    next_step: 柱根加 R = 0.25–0.5t
+
+  - id: boss.draft
+    title: 螺丝柱拔模
+    standard: 厂商设计指南（HLH Rapid、Protolabs）
+    clause: >-
+      S11 Draft；S03
+    requirement: 柱外壁拔模 ≥0.5°，内孔拔模 ≥0.25°
+    value: {od_min: 0.5, id_min: 0.25}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S11, S03]
+    note: S11 原文 ID"0.25 degrees or greater"、OD"0.5 degrees or greater"；Protolabs S03 视柱高取 0.5°~3°
+    next_step: 柱外壁加 ≥0.5°、内孔加 ≥0.25° 拔模，内孔拔模注意螺丝根部仍要咬得住
+
+  - id: boss.spacing.min
+    title: 螺丝柱间距
+    standard: 厂商设计指南（HLH Rapid）
+    clause: >-
+      S11 Spacing
+    requirement: 相邻螺丝柱之间至少 2 倍名义壁厚
+    value: {per_thickness: 2}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S11]
+    next_step: 拉开相邻柱距离或把两柱合并成一个带筋结构
+
+  - id: boss.insert.od
+    title: 埋入螺母（嵌件）螺丝柱外径
+    standard: 厂商设计指南（DuPont）
+    clause: >-
+      S13 Fig 3.25 Bosses and inserts / Part Design for Insert Moulding
+    requirement: 嵌件柱外径约 1.5 倍嵌件直径；嵌件底下塑料厚度不小于 1/6 嵌件直径
+    value: {per_insert_diameter: 1.5, bottom_per_insert_diameter: 0.1667}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S13]
+    note: S13"Boss diameter should be one and a half times the insert diameter"，嵌件下方厚度"at least one-sixth of the diameter of the insert"。热熔/超声嵌件按嵌件厂商的 Min. Boss 表（Protolabs S04 有表）
+    next_step: 按嵌件外径 ×1.5 设柱外径，并保证嵌件下方留 ≥D/6
+
+  # ---------------- 自攻螺丝 ----------------
+  - id: screw.self_tapping.pilot_hole
+    title: 自攻螺丝底孔径
+    standard: 厂商设计指南（DuPont、TR Fastenings）
+    clause: >-
+      S13 Recommended Design Practice（Boss Hole Dimension）；S16 Table 2；S17 P-thread / B-thread hole sizes
+    requirement: 底孔径约为螺丝公称外径的 0.7~0.85 倍，按材料取；软料取小、硬脆料取大
+    by: material
+    value:
+      factor_of_screw_d: {ABS: 0.80, PC: 0.85, PC/ABS: 0.80, PA6: 0.75, PA66: 0.75, PA6-GF30: 0.80, POM: 0.75, PP: 0.75, PBT: 0.75, PS: 0.80, PMMA: 0.85, HDPE: 0.75, LDPE: 0.70, default: 0.80}
+      jis_p_thread_abs_pp_mm: {"2.6": [2.20, 2.25], "3.0": [2.50, 2.60]}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S13, S16, S17]
+    note: >-
+      factor_of_screw_d 取自 TR Fastenings S16 Table 2 的 A 列（针对其 Plas-Tech 30 塑料专用 30° 牙自攻螺丝，
+      原文"multiply the value in column A by the nominal external thread diameter"，页面排版错乱，行顺序为重排，需对照原页）；
+      default 0.80 取 DuPont S13"dh ≈ 0,8 Ds"（底孔≈螺丝中径）。jis_p_thread_abs_pp_mm 为 S17 JIS 塑料用 P 型自攻螺丝进 ABS/PP 的底孔，
+      两列分别对应 配合件厚度 < 2d 和 ≥ 2d。国标 ST2.2/ST2.6/ST3.0（GB/T 5282 等 ISO 1478 牙型）进 ABS/PC 的底孔径未找到厂商原页，
+      不同牙型不能直接套用，待查螺丝厂商数据并试打扭矩验证。
+    next_step: 按 螺丝外径 × 系数 定底孔（如 3.0 mm 自攻进 ABS ≈ 2.4–2.6 mm），打样做锁付/滑牙扭矩测试后微调
+
+  - id: screw.self_tapping.boss_od
+    title: 自攻螺丝柱外径
+    standard: 厂商设计指南（DuPont、Protolabs Network）
+    clause: >-
+      S13 Boss Outside Dimension；S06 Bosses；S16 Table 2 B 列
+    requirement: 自攻螺丝柱外径约 2~2.5 倍螺丝公称外径
+    value: {per_screw_d: 2.5, min_per_screw_d: 2.0}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S13, S06, S16]
+    note: DuPont S13"The most practical boss diameter is 2,5 times the external screw diameter"；Hubs S06"2x the nominal diameter of the screw or insert"；S16 B 列（未标列名，推测为柱外径）ABS 2.00d、PC 2.50d
+    next_step: 柱外径取 2–2.5 倍螺丝外径，同时满足 boss.wall.max（不够时用连筋加强）
+
+  - id: screw.engagement
+    title: 自攻螺丝旋合长度
+    standard: 厂商设计指南（DuPont）
+    clause: >-
+      S13 Effect of Screw Length
+    requirement: 滑牙扭矩随旋合长度增加，约到 2.5 倍螺丝中径后趋于饱和
+    value: {per_pitch_diameter: 2.5}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S13]
+    note: S13"levels off when the engaged length is about 2,5 times the pitch diameter of the screw"
+    next_step: 柱孔深度按 ≥2.5 倍螺丝中径设计，孔底再留少量排屑空间
+
+  # ---------------- 成型孔 ----------------
+  - id: hole.edge_distance.min
+    title: 孔边到零件边的最小距离
+    standard: 厂商设计指南（Envalior）
+    clause: >-
+      S14 Hole spacing / distance to edge
+    requirement: 孔边到零件边的材料宽度不小于 2 倍孔径（且不小于 2 倍壁厚，取大）
+    value: {max_of: [{per_thickness: 2}, {per_diameter: 2}]}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S14, S13]
+    note: >-
+      S14 原文"at least two times the part thickness or two times the hole diameter, whichever is the largest"，
+      value 用 LimitSpec 的 max_of 写成 max(2t, 2D)。
+      DuPont S13 图 3.14 也给了孔距/边距与孔径的关系，但 PDF 文字提取丢了比较符号，未采用。
+    next_step: 把孔往里移，使孔边到外缘 ≥ 2 倍孔径（且 ≥ 2 倍壁厚）；移不动就在孔周围加凸台加强
+
+  - id: hole.spacing.min
+    title: 孔边到孔边最小距离
+    standard: 厂商设计指南（Envalior）
+    clause: >-
+      S14 Hole spacing / distance to edge
+    requirement: 相邻两孔孔边之间的材料宽度不小于 2 倍孔径（且不小于 2 倍壁厚，取大）
+    value: {max_of: [{per_thickness: 2}, {per_diameter: 2}]}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S14, S13]
+    note: 同 hole.edge_distance.min：S14 为 max(2t, 2D)；两孔直径不同时检查器按较大孔径算
+    next_step: 拉开孔距到孔边间 ≥ 2 倍孔径；孔太密会在孔间形成熔接线和薄弱钢料
+
+  - id: hole.depth_ratio.max
+    title: 成型孔深径比（型芯 L/D）上限
+    standard: 厂商设计指南（DuPont、Envalior）
+    clause: >-
+      S13 Holes and Coring；S14 Blind holes / Through holes
+    requirement: 盲孔深度不超过 2 倍孔径；通孔型芯两端支撑，可到盲孔的 2 倍
+    value: {blind: 2, through: 4}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S13, S14]
+    note: >-
+      盲孔：DuPont S13"depth of a blind hole is generally limited to twice the diameter of the core pin"；Envalior S14 一般 ≤3D，D < 5 mm 时 ≤2D。取 2（保守）。
+      通孔：S14"For through holes the length of a given core size can be twice that of a blind hole"，按盲孔 2 推得 4（basis 部分为 derived）；
+      若按 S14 大孔口径（盲孔 3）则为 6。
+    next_step: 深孔改成台阶孔（阶梯型芯）、从两侧各出一半型芯，或成型后再钻孔
+
+  - id: hole.blind.bottom.min
+    title: 盲孔底厚
+    standard: 厂商设计指南（Envalior、DuPont）
+    clause: >-
+      S14 Blind holes；S13 Fig. 3.15
+    requirement: 盲孔底部厚度大于孔径的 20%，防止底部鼓包/穿孔
+    value: {per_diameter: 0.2}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S14, S13]
+    note: S14"greater than 20% of the hole diameter"；DuPont S13"no less than 1/6 the hole diameter"（约 16.7%）。取 20%（保守）
+    next_step: 加厚孔底或改通孔
+
+  # ---------------- 止口 ----------------
+  - id: lip.gap
+    title: 止口单边配合间隙
+    standard: 行业经验（技术邻转载文章）
+    clause: >-
+      S18 公母止口配合面间隙 A
+    requirement: 上下壳公母止口配合面留单边间隙，不建议零间隙（模具误差与变形会干涉），也不能太大（失去定位）
+    value: [0.05, 0.1]
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S18]
+    note: >-
+      S18 原文"一般做到0.05~0.1即可"（未写单位，按 mm 理解），并说不建议做零间隙。只有中文经验文章（作者未署名），
+      没有找到加工厂商或正式出版手册的原页数值；网上另有"ABS/PC 取 0.05、变形大的材料取 0.1""0.05~0.2"等说法但未能打开核实。待人核对。
+    next_step: 把止口配合面单边间隙调到 0.05–0.1 mm（ABS/PC 取小值，收缩大的料取大值）
+
+  - id: lip.size
+    title: 止口宽度与高度
+    standard: 行业经验（技术邻转载文章）
+    clause: >-
+      S18 公止口宽度、公止口高度 E、避空 B
+    requirement: 公止口宽度 ≥0.6 mm，高度 0.8~2 mm（按产品大小），非配合面避空 0.1~0.2 mm
+    value: {width_min: 0.6, height: [0.8, 2.0], relief_gap: [0.1, 0.2]}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S18]
+    note: S18 原文"建议一般取0.6以上""一般做到0.8~2mm""一般做到0.1~0.2"；母止口外侧胶厚应大于壁厚一半。只有中文经验文章，待人核对
+    next_step: 按上述尺寸调整止口，母止口外侧留够胶厚
+
+  # ---------------- 卡扣 ----------------
+  - id: snapfit.strain.max
+    title: 悬臂卡扣许用应变（一次装配）
+    standard: 厂商设计指南（Bayer MaterialScience，现 Covestro）
+    clause: >-
+      S15 Table 2 Permissible short term strain limits at 23°C
+    requirement: 悬臂卡扣装配时外层纤维应变不超过材料许用短期应变；需反复拆装时取约 60%
+    by: material
+    value: {PC: 0.04, PC/ABS: 0.025, PC-GF10: 0.022, PC-GF20: 0.020}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S15]
+    note: >-
+      数值为小数（0.04 = 4%）。S15 表 2：Makrolon PC 4%、Bayblend（PC/ABS）2.5%、Makrolon 10% 玻纤 2.2%、20% 玻纤 2.0%，
+      "for frequent separation and rejoining, use about 60% of these values"。PDF 排版提取后行列有错位（Makroblend PC 共混 3.5% 一行与 Bayblend 行相邻），
+      PC/ABS 取 2.5% 待对照原 PDF 核实。ABS、PP、PA、POM 未找到能逐字核对的厂商原页（DuPont S13 表 9.04 有 POM/PA 数值，但提取后行列错乱，未采用）。
+    next_step: 用悬臂梁公式校核 ε = 1.5·t·y/L²（等截面），超限就加长臂、减薄臂或改为渐缩截面
+
+  # ---------------- 文字与纹理 ----------------
+  - id: text.size
+    title: 文字高度与笔画宽度
+    standard: 厂商设计指南（Protolabs Network、Protolabs）
+    clause: >-
+      S06 Text and lettering；S04 Text/Engraving
+    requirement: 优先凸字；字高（凸起/凹入深度）≥0.5 mm，字号 ≥20 pt，笔画宽 ≥0.508 mm
+    value: {min_depth: 0.5, min_font_pt: 20, min_stroke_width: 0.508}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S06, S04]
+    note: S06：凸起 0.5 mm、最小字号 20 pt、文字方向垂直于分型线；S04"at least a 0.020 in. (0.508mm) stroke width"
+    next_step: 把文字改成凸字，字深 ≥0.5 mm，笔画 ≥0.5 mm，字体选无衬线粗体
+
+  # ---------------- 浇口与熔接线 ----------------
+  - id: gate.weld_line
+    title: 浇口位置与熔接线
+    standard: 厂商设计指南（DuPont）
+    clause: >-
+      S13 Uniform Walls / Configurations；Bosses；Holes and Coring
+    requirement: 尽量从较厚处进胶以保证保压；避免熔接线落在螺丝柱和受力孔边；对熔接线敏感的孔可先做定位点再钻孔
+    value: null
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S13]
+    note: S13"the mould should be gated at the heavier section to insure proper packing"；"Weldlines in bosses should be avoided."
+    next_step: 在图上标出预计浇口位置，用模流或经验判断熔接线不落在受力区；必要时调整浇口或加溢料井
+
+  # ---------------- 收缩率 ----------------
+  - id: material.shrinkage
+    title: 各材料成型收缩率
+    standard: 厂商设计指南（Fictiv）
+    clause: >-
+      S07 Shrinkage by material
+    requirement: 模具尺寸按材料收缩率放大；配合尺寸和间隙要考虑收缩差
+    by: material
+    value: {ABS: [0.004, 0.007], PC: [0.005, 0.007], PP: [0.010, 0.025], PA: [0.010, 0.015], PA-GF: [0.002, 0.010], POM: [0.015, 0.035], PEEK: [0.012, 0.015]}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S07, S13]
+    note: >-
+      数值为小数（0.004 = 0.4%），取自 Fictiv S07 表（ABS 0.4–0.7%、PC 0.5–0.7%、PP 1.0–2.5%、Nylon 1.0–1.5%、Nylon GF 0.2–1.0%、
+      Acetal 1.5–3.5%、PEEK 1.2–1.5%）。只有一家来源，且收缩率随牌号、壁厚、流向变化很大，实际以材料牌号物性表为准；
+      DuPont S13 提到尼龙名义收缩 0,015 mm/mm。POM 3.5% 上限偏大，待与材料厂商数据核对。
+    next_step: 按所选牌号物性表的收缩率设计配合间隙，配合尺寸留修模余量
+
+  # ---------------- 其他 ----------------
+  - id: living_hinge.thickness
+    title: 活动铰链厚度
+    standard: 厂商设计指南（Protolabs Network）
+    clause: >-
+      S06 Living hinges
+    requirement: 活动铰链（PP/PE）厚 0.20~0.35 mm；长于 150 mm 拆成两段以上
+    value: {thickness: [0.20, 0.35], max_length: 150}
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S06]
+    next_step: 铰链改用 PP，厚度调到 0.2–0.35 mm，两侧肩部与主壁同厚并大圆角过渡
+
+  - id: tolerance.general
+    title: 一般成型公差参考
+    standard: 厂商设计指南（Protolabs、Protolabs Network）
+    clause: >-
+      S01 Tolerances；S06 Tolerances
+    requirement: 未注公差按加工厂能力估算；更紧的公差要单独标注并会增加成本
+    value: {protolabs_machining_mm: 0.08, protolabs_resin_mm_per_mm: 0.002, hubs_standard_mm: 0.25}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S01, S06]
+    note: S01"+/- 0.003 in. (0.08mm)"（模具加工公差）且树脂收缩公差"no less than +/- 0.002 in./in."；S06 标准公差 ±0.25 mm，可做到 ±0.125 mm
+    next_step: 关键配合尺寸单独标公差并与模厂确认，非关键尺寸放宽

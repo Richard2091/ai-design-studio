@@ -1,0 +1,1540 @@
+# ISO 机械制图规则包（数据）。格式见 README.md；与 gb-drawing.yaml 同一套规则 id 和 value 结构。
+# 绝大多数 ISO 原文未取得（付费/扫描件），verified 如实标 false；沿用 GB 值的条目 basis 为 derived/convention。
+
+pack:
+  id: iso-drawing
+  title: 机械工程图样 ISO 制图规则包（ISO 5457 / 7200 / 3098 / 128 / 129-1 / 5455）
+  kind: drawing
+  version: 0.1.0
+  updated: '2026-12-12'
+  units:
+    length: mm
+    angle: deg
+    lineweight: mm
+  note: '键名与 gb-drawing 一致，换包即换标准。绝大多数数值未能取得 ISO 原文（样张为扫描件或付费），verified 一律如实标 false，待人核；ISO 无对应规定的条目沿用 GB 取值并标 basis: derived/convention。'
+  projection:
+    method: first_angle
+    options:
+    - first_angle
+    - third_angle
+    note: ISO 128-30 两种投影法都允许；默认第一角（与 GB 一致）。出图工具目前只会画第一角符号，第三角需 drawing.py 读取此项
+tolerances:
+  length:
+    value: 0.5
+    unit: mm
+    note: 幅面、图框边距、标题栏尺寸的比较容差（工程约定，借用 GB 包同一量级；ISO 5457 对中符号对称公差为 1）
+  text_height:
+    value: 0.05
+    unit: mm
+    note: 字高与系列值的比较容差
+  width_factor:
+    value: 0.05
+    unit: ''
+    note: 汉字宽度因子与 1/√2 的比较容差
+  lineweight_ratio:
+    value: 0.1
+    unit: ''
+    note: 粗细线宽比与 2:1 的相对容差（10%）
+  angle:
+    value: 0.5
+    unit: deg
+    note: 文字"水平"的角度容差
+  title_block_min_height:
+    value: 15
+    unit: mm
+    note: 识别标题栏外框时，候选矩形的最小高度（排除栏内小格）
+  text_line_clearance:
+    value: 0.3
+    unit: mm
+    note: 判断文字压线时，文字外框向内收缩的量（抵消字体度量误差）
+  zone_label_max_chars:
+    value: 2
+    unit: char
+    note: 图框外允许出现的分区编号文字最大字数
+  scale_value_dx:
+    value: 12
+    unit: mm
+    note: 找比例值时，标签正下方相邻格的横向偏移上限（≈GB/T 10609.1 图A.1 比例格宽 12；右边同行不限，取最近）
+  scale_value_dy:
+    value: 12
+    unit: mm
+    note: 找比例值时，标签正下方相邻格的纵向搜索范围（≈ 图A.1 行高 9~10）
+  table_cell_max_height:
+    value: 15
+    unit: mm
+    note: 判断文字在表格单元格里：上下格线间距上限（明细栏表头 14、行高 7）
+  table_cell_max_width:
+    value: 80
+    unit: mm
+    note: 判断文字在表格单元格里：左右格线到文字中心的距离上限
+sources:
+  I01:
+    title: ISO 5457:1999 Sizes and layout of drawing sheets（iTeh 目录页，摘要）
+    url: https://standards.iteh.ai/catalog/standards/iso/cda39033-c87c-4173-a875-365a3e33753f/iso-5457-1999
+    accessed: '2026-12-12'
+    reliability: website
+  I02:
+    title: ISO 5457:1980 样张（iTeh PDF）
+    url: https://cdn.standards.iteh.ai/samples/11505/a39b0eed90574bcc810a1a83d974e3e6/ISO-5457-1980.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I03:
+    title: ISO 7200:2004 Data fields in title blocks and document headers（iTeh 目录页）
+    url: https://standards.iteh.ai/catalog/standards/iso/cda0743a-d12c-45c6-87fd-4e96ffda6041/iso-7200-2004
+    accessed: '2026-12-12'
+    reliability: website
+  I04:
+    title: ISO 7200:1984 样张（iTeh PDF）
+    url: https://cdn.standards.iteh.ai/samples/13819/e96388948a154fb3a2a2c0123ef224b0/ISO-7200-1984.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I05:
+    title: Drawing sheet layout (metric)，转述 ISO 5457（draftsperson.net）
+    url: https://blog.draftsperson.net/drawing-sheet-layout-metric/
+    accessed: '2026-12-12'
+    reliability: website
+  I06:
+    title: ISO 128-20:1996 样张（扫描件，机器未能读出正文）
+    url: https://cdn.standards.iteh.ai/samples/1408/f62555427b87436eafe1e6abc5271860/ISO-128-20-1996.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I07:
+    title: ISO 3098-0:1997 样张（iTeh PDF，法文版表1 字高系列）
+    url: https://cdn.standards.iteh.ai/samples/24792/1811286881f24ea49763a66a747029c8/ISO-3098-0-1997.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I08:
+    title: ISO 3098-1:1974 样张（iTeh PDF，B 型 d=h/10 表）
+    url: https://cdn.standards.iteh.ai/samples/8238/279e69c3de9849d3b6ac80a74cdf2167/ISO-3098-1-1974.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I09:
+    title: ISO 128-24:2014 样张（iTeh PDF，线型与用途表引用 ISO 128-50 / ISO 129-1）
+    url: https://cdn.standards.iteh.ai/samples/57099/67be8e32461446f1a410ce15e3aea7ff/ISO-128-24-2014.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I10:
+    title: ISO 128-50:2001 预览页（ANSI 商店，仅范围摘要）
+    url: https://webstore.ansi.org/preview-pages/ISO/preview_ISO+128-50-2001.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+  I11:
+    title: ISO 128-2:2020 样张（iTeh PDF）
+    url: https://cdn.standards.iteh.ai/samples/69129/cdf81424277f467f8bb02d94e97cd197/ISO-128-2-2020.pdf
+    accessed: '2026-12-12'
+    reliability: original_partial
+rules:
+- id: drawing.units
+  title: 图形单位为毫米
+  standard: 工程约定（ISO 129-1 尺寸以 mm 为单位，ISO 80000 / ISO 1000）
+  clause: DXF $INSUNITS
+  requirement: DXF 的 $INSUNITS 应为 4（毫米）；0（无单位）视为未声明
+  value:
+    insunits_mm: 4
+    insunits_unitless: 0
+  check: auto
+  severity: error
+  basis: convention
+  verified: false
+  sources: []
+  next_step: 出图时设 doc.units = ezdxf.units.MM 并写 $INSUNITS=4；若原图是英寸，先按 25.4 缩放再出图
+  note: 与 GB 包相同，属文件层面的工程约定，不是 ISO 条款
+- id: sheet.sizes
+  title: 基本幅面尺寸 B×L
+  standard: ISO 5457:1999（尺寸取自 ISO 216 A 系列）
+  clause: 表1 / 4.1
+  requirement: 图纸取 ISO 216 A0~A4（裁切后尺寸），可横放或竖放
+  value:
+    A0:
+    - 841
+    - 1189
+    A1:
+    - 594
+    - 841
+    A2:
+    - 420
+    - 594
+    A3:
+    - 297
+    - 420
+    A4:
+    - 210
+    - 297
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  - I02
+  - I05
+  next_step: 把图纸边界线画成 A0~A4 之一（如 A3 横放 420×297），左下角放在原点
+  note: A 系列尺寸与 GB/T 14689 相同；来源为目录摘要与转述，未读到 ISO 5457 全文，待核
+- id: sheet.frame.margins
+  title: 图框周边尺寸 a / c / e
+  standard: ISO 5457:1999
+  clause: 4.2 图框 / 表2
+  requirement: 图框与裁切边之间：左边（归档/装订边）20，其余三边 10；所有 A0~A4 相同
+  value:
+    binding:
+      a: 20
+      c:
+        A0: 10
+        A1: 10
+        A2: 10
+        A3: 10
+        A4: 10
+    no_binding:
+      e:
+        A0: 10
+        A1: 10
+        A2: 10
+        A3: 10
+        A4: 10
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  - I02
+  - I05
+  next_step: 按 ISO 5457 改图框：左 20，上右下各 10
+  note: 检索摘要引文：左边 20、其余 10（ISO 5457:1999）；未读原文。ISO 无'不留装订边'的专门规定，no_binding 取 10（派生）；与 GB 的 25/5/10 不同
+- id: sheet.frame.line
+  title: 图框线用粗实线
+  standard: ISO 5457:1999
+  clause: '4.2'
+  requirement: 图框用连续线，线宽 0.7
+  value:
+    line: thick
+    width: 0.7
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  - I05
+  next_step: 图框放粗实线层（0.7）
+  note: 摘要引文：frame ... continuous lines of 0,7 mm width；0.7 是粗线宽，对应 ISO 128-20 线宽系列
+- id: sheet.centering_marks
+  title: 对中符号
+  standard: ISO 5457:1999
+  clause: 4.3 对中符号
+  requirement: 四边中点各设一个对中符号，连续线宽 0.7，从裁切边画到图框内；对称位置公差 1
+  value:
+    line: thick
+    min_width: 0.7
+    inside_frame: 10
+    position_tol: 1.0
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  - I02
+  - I05
+  note: 摘要引文：线宽 0.7、位置公差 1、'extending 10 mm beyond the drawing frame'。起点与'伸入图框内 10'的理解（从裁切边起，过图框线再进 10）未读原文确认，待核；与 GB 的 0.5 / 5 / 0.5 不同
+  next_step: 四边中点画 0.7 粗实线，从纸边画到图框线内 10
+- id: sheet.zones
+  title: 图幅分区
+  standard: ISO 5457:1999
+  clause: 4.4 格网参照系
+  requirement: 必要时设格网参照分区：每区长 50，横向数字、竖向字母，边框宽 5（细线 0.35）；分区数为偶数
+  value:
+    even: true
+    zone_length:
+    - 50
+    - 50
+    border_width: 5
+    rows: uppercase
+    cols: digits
+  check: manual
+  severity: warning
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  - I05
+  note: 50 mm 分区长度与 5 mm 边框出自个人记忆与转述，未读原文，待核；GB 为 25~75。drawing.py 用 zone_length 范围取值，[50,50] 为合法范围
+- id: sheet.orientation_mark
+  title: 方向符号
+  standard: ISO 5457:1999
+  clause: 4.5 方向符号
+  requirement: 预印图纸需改变方向时设方向符号（等边三角形）
+  value:
+    line: thin
+    shape: equilateral_triangle
+  check: manual
+  severity: info
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  note: 只见目录摘要，未读条文；与 GB 相同的做法
+- id: title_block.size
+  title: 标题栏外形尺寸
+  standard: ISO 7200:2004 / ISO 5457:1999
+  clause: ISO 5457 标题栏位置与尺寸；ISO 7200 数据栏
+  requirement: 标题栏配置在图框右下角；ISO 7200 只规定数据栏目，不规定栏格尺寸。ISO 5457:1980 与 ISO 7200:1984 给的标识部分最大长度为 170，本包按任务书取宽 180（与 GB 一致，待核）
+  value:
+    width: 180
+    height_max: 56
+    height: 56
+    row_height: 7
+    rows: 8
+    width_max_alt: 170
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I01
+  - I02
+  - I03
+  - I04
+  next_step: 标题栏宽 180、高 ≤56，右下角与图框重合
+  note: 冲突：检索摘要显示 ISO 5457:1980 / ISO 7200:1984 标识部分最大长度 170，2004 版是否沿用未能确认；任务书给 180。高度与行高不是 ISO 规定，沿用 GB 的 8×7=56 供出图排版（derived）
+- id: title_block.position
+  title: 标题栏位置
+  standard: ISO 5457:1999
+  clause: 标题栏位置
+  requirement: 标题栏位于图框右下角，右边和下边与图框线重合
+  value:
+    anchor: bottom_right
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I01
+  - I02
+  - I05
+  next_step: 把标题栏外框的右下角对齐到图框线的右下角
+  note: 摘要引文：标识部分位于标题栏右下角；整体贴图框右下角与 GB 相同
+- id: title_block.fields
+  title: 标题栏必需栏目
+  standard: ISO 7200:2004
+  clause: 第4章 数据栏 / 表1（必需与可选）
+  requirement: 必需栏目：法定所有者（legal owner）、标识号（identification number）、标题（title）、签发日期（date of issue）、页次（sheet number / 总页数）；可选：版本、编制、批准、文件类型、状态、语种等。比例、材料、重量不是
+    ISO 7200 的数据栏（比例由 ISO 5455 规定，可注在栏外或格内）
+  value:
+    zones:
+    - zone: ISO 7200 必需栏目
+      fields:
+      - name: 所有者
+        any_of:
+        - 单位
+        - 公司
+        - 所有者
+        - owner
+        - Owner
+      - name: 标识号
+        any_of:
+        - 图号
+        - 代号
+        - 编号
+      - name: 签发日期
+        any_of:
+        - 年月日
+        - 日期
+        - Date
+      - name: 页次
+        any_of:
+        - - 共
+          - 张
+          - 第
+    name_zone:
+      from_right: 50
+      note: 标题（title）：名称区内须有图样名称文字（宽 50 为出图工具排版值）
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I03
+  - I04
+  note: 必需/可选的划分来自记忆与目录摘要，未读到 ISO 7200:2004 表1，待核；中文标签匹配词（单位/图号/年月日/共 张 第）是工程约定，让 ISO 栏目能在现有中文标题栏里识别。与 GB 不同：无签字区五栏、无阶段标记/重量/材料/比例必填
+  next_step: 补齐：所有者（单位）、标识号（图号）、标题、签发日期、共 张 第 张
+- id: title_block.zone_layout
+  title: 标题栏各分区格子尺寸
+  standard: ISO 7200:2004
+  clause: （无格子尺寸规定）
+  requirement: ISO 7200 不规定栏格尺寸；格子布局沿用 GB 附录A 的排版值，仅为出图工具提供一个可用布局（derived）
+  value:
+    change_zone:
+      width: 80
+      columns:
+      - 10
+      - 10
+      - 16
+      - 16
+      - 12
+      - 16
+      headers:
+      - 标记
+      - 处数
+      - 分区
+      - 更改文件号
+      - 签名
+      - 年月日
+    sign_zone:
+      width: 80
+      columns:
+      - 12
+      - 12
+      - 16
+      - 12
+      - 12
+      - 16
+      first_row:
+      - 设计
+      - 签名
+      - 年月日
+      - 标准化
+      - 签名
+      - 年月日
+    other_zone:
+      width: 50
+      columns:
+      - 26
+      - 12
+      - 12
+      stage_cell: 6.5
+      row_heights_right:
+      - 10
+      - 9
+      - 9
+    name_zone:
+      width: 50
+      heights:
+        unit_name: 17
+        drawing_name: 18
+        drawing_code_and_projection: 21
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I03
+  note: drawing.py 目前按固定结构（change_zone / sign_zone / other_zone / name_zone）排标题栏，故沿用 GB 数值；换成真正的 ISO 7200 版式需改出图工具
+- id: title_block.label_text
+  title: 标题栏、明细栏、表格格子内的栏目名
+  standard: 工程约定（ISO 3098 字体、ISO 7200 无栏目名字高规定）
+  clause: '-'
+  requirement: 标题栏中的字体（签字除外）应符合 GB/T 14691；标准没有规定栏目名的字高（已查 10609.1 第3~5章和附录A）。 工程约定：格宽固定（如"更改文件号"在 16 宽格里），格子内栏目名字高仍按系列且汉字不小于 3.5，宽度因子允许降到 0.6，报
+    info
+  value:
+    width_factor_min: 0.6
+    scope:
+    - title_block
+    - bom
+    - table_cells
+  check: auto
+  severity: info
+  basis: convention
+  verified: false
+  sources: []
+  note: 与 GB 包相同的工程约定
+  next_step: 栏目名宽度因子不低于 0.6；更窄时改用 2 行或换 SHX 大字体 gbcbig.shx
+- id: title_block.lines
+  title: 标题栏线型
+  standard: ISO 128-20 / ISO 7200
+  clause: '-'
+  requirement: 标题栏外框用粗实线，内格用细实线（ISO 7200 未规定线型，按 ISO 128-20 的粗/细线 2:1）
+  value:
+    outer: thick
+    inner: thin
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I03
+  - I06
+  note: 原文只写"按粗实线和细实线绘制"，"外框粗、内格细"由图例推断
+- id: bom.layout
+  title: 明细栏格式（装配图）
+  standard: ISO 7573:2008（明细表）
+  clause: '-'
+  requirement: ISO 7573 规定零件表（item list）栏目，本包未取得原文；沿用 GB 明细栏版式（derived）
+  value:
+    format_1:
+      width: 180
+      header_height: 14
+      row_height: 7
+      columns:
+      - 序号: 8
+      - 代号: 40
+      - 名称: 44
+      - 数量: 8
+      - 材料: 38
+      - 质量单件: 10
+      - 质量总计: 12
+      - 备注: 20
+    format_2:
+      width: 100
+      header_height: 14
+      row_height: 7
+      columns:
+      - 序号: 8
+      - 代号: 30
+      - 名称: 38
+      - 数量: 8
+      - 备注: 16
+    position: above_title_block
+    fill_order: bottom_up
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources: []
+  note: ISO 7573 未查到可读原文，沿用 GB 版式仅供出图工具
+- id: text.heights
+  title: 字高系列
+  standard: ISO 3098-0:1997 / ISO 3098-1
+  clause: 表1 公称字高
+  requirement: 字高 h 取 1.8、2.5、3.5、5、7、10、14、20（公比 √2）
+  value:
+  - 1.8
+  - 2.5
+  - 3.5
+  - 5
+  - 7
+  - 10
+  - 14
+  - 20
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I07
+  - I08
+  next_step: 把字高改成系列里最接近的值（如 3.2→3.5、2.8→2.5 或 3.5、4.2→5）；尺寸文字改 dimtxt
+  note: 系列与 GB 相同；来源为 iTeh 样张与检索摘要，ISO 3098-1:2015 现行版未读，待核
+- id: text.cjk_min_height
+  title: 汉字最小字高
+  standard: 工程约定（ISO 3098 不含汉字）
+  clause: '-'
+  requirement: ISO 3098 没有汉字规定；中文图纸沿用汉字不小于 3.5
+  value: 3.5
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I07
+  next_step: 汉字字高至少 3.5
+  note: 沿用 GB/T 14691 的 3.5
+- id: text.cjk_font
+  title: 汉字长仿宋体
+  standard: 工程约定（ISO 3098 不含汉字）
+  clause: '-'
+  requirement: 图中汉字写成长仿宋体（GB/T 18229 字体文件 HZCF.*）
+  value:
+    font_patterns:
+    - simfang
+    - fangsong
+    - 仿宋
+    - hzcf
+    - gbcbig
+    - fs_gb2312
+    - stfangso
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I07
+  note: ISO 3098 无汉字字体；中文字体清单沿用 GB 包（工程约定）
+  next_step: 文字样式字体改为仿宋（simfang.ttf）或 SHX 大字体 gbcbig.shx，宽度因子 0.7
+- id: text.cjk_width_factor
+  title: 汉字字宽
+  standard: 工程约定（ISO 3098 不含汉字）
+  clause: '-'
+  requirement: 汉字字宽一般为 h/√2（宽度因子约 0.707）
+  value: 0.707
+  check: auto
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I07
+  next_step: 汉字文字样式宽度因子设为 0.7
+  note: 沿用 GB 的 h/√2
+- id: text.latin_font
+  title: 字母与数字字体
+  standard: ISO 3098-0:1997 / ISO 3098-1
+  clause: B 型（d=h/10，优先）、A 型（d=h/14）
+  requirement: 字母数字用 ISO 3098 A 型或 B 型，优先 B 型直体（或 15° 斜体）
+  value:
+    font_patterns:
+    - gbenor
+    - gbeitc
+    - isocp
+    - isoct
+    - isocpeur
+    - isocteur
+    - iso3098
+    - hzcf
+    - simfang
+    - fangsong
+    - 仿宋
+    stroke_ratio:
+      A: 0.0714
+      B: 0.1
+  check: auto
+  severity: warning
+  basis: standard
+  verified: false
+  sources:
+  - I07
+  - I08
+  note: B 型 d=h/10 见样张（1974 版）；A 型 h/14 为 ISO 3098 通行值，未读原文
+  next_step: 数字字母样式改用 gbenor.shx 或 isocpeur.ttf
+- id: text.heights_by_sheet
+  title: 按图幅选字高（CAD）
+  standard: 工程约定（ISO 3098/5457 无按图幅取字高的表）
+  clause: '-'
+  requirement: ISO 没有 GB/T 14665 表3 式的按图幅规定；沿用 GB 数值作为出图默认
+  value:
+    latin:
+      A0: 5
+      A1: 5
+      A2: 3.5
+      A3: 3.5
+      A4: 3.5
+    cjk:
+      A0: 7
+      A1: 7
+      A2: 5
+      A3: 5
+      A4: 5
+    categories:
+      dimension:
+        name: 尺寸数字
+        base: latin
+        mode: equal
+        steps:
+        - 0
+        basis_text: ISO 无对应规定，沿用 GB 做法（derived）
+        verified: false
+      view_label:
+        name: 视图名称/剖切字母
+        pattern: '[A-Z]{1,2}(\s*[-–—]\s*[A-Z]{1,2})?(\s+\d+(\.\d+)?\s*[:：]\s*\d+(\.\d+)?)?|[IVX]{1,4}(\s+\d+(\.\d+)?\s*[:：]\s*\d+(\.\d+)?)?'
+        base: latin
+        mode: equal
+        steps:
+        - 0
+        - 1
+        severity: warning
+        basis_text: ISO 无对应规定，沿用 GB 做法（derived）
+        verified: false
+        next_step: 视图名称、剖切字母用字母数字字高或大一号（A3：3.5 或 5）
+      item_number:
+        name: 零件序号
+        pattern: \d{1,3}
+        base: dimension
+        mode: equal
+        steps:
+        - 1
+        - 2
+        basis_text: ISO 无对应规定，沿用 GB 做法（derived）
+        verified: false
+        next_step: 序号字高比尺寸数字大一号或两号（尺寸 3.5 时用 5 或 7）
+      body_cjk:
+        name: 正文汉字
+        base: cjk
+        mode: at_least
+        basis_text: ISO 无对应规定，沿用 GB 做法（derived）
+        verified: false
+        next_step: 技术要求、注释等正文汉字字高不小于表3 值（A3 为 5）
+      body_latin:
+        name: 正文字母数字
+        base: latin
+        mode: at_least
+        basis_text: ISO 无对应规定，沿用 GB 做法（derived）
+        verified: false
+        next_step: 正文里的字母数字字高不小于表3 值（A3 为 3.5）
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I07
+  note: categories 各项 verified/basis_text 均随之降级：ISO 无对应规定，沿用 GB 取值
+  next_step: 按类别改字高（A3：尺寸数字 3.5；视图名 3.5 或 5；序号 5 或 7；正文汉字 ≥5）
+- id: assembly.item_numbers
+  title: 装配图零件序号
+  standard: ISO 6433:2012（零件序号）
+  clause: '-'
+  requirement: 装配图零件序号按 ISO 6433；本包未取得原文，沿用 GB/T 4458.2 的编排要点（derived）
+  value:
+    size_steps_over_dimension:
+    - 1
+    - 2
+    leader_end: dot
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources: []
+  note: ISO 6433 未查到可读原文
+- id: text.spacing
+  title: 字体最小间距（CAD）
+  standard: ISO 3098-0:1997
+  clause: 字间距表
+  requirement: ISO 3098 给最小间距（按字高比例），本包沿用 GB/T 14665 表4 数值
+  value:
+    cjk:
+      char: 1.5
+      line: 2
+      baseline: 1
+    latin:
+      char: 0.5
+      word: 1.5
+      line: 1
+      baseline: 1
+  check: manual
+  severity: info
+  basis: derived
+  verified: false
+  sources:
+  - I07
+- id: text.style_misc
+  title: 字体其他要求
+  standard: ISO 3098-0:1997
+  clause: 斜体角度
+  requirement: 斜体字头向右倾斜 15°（即与垂线成 15°，与水平成 75°）
+  value:
+    italic_angle: 75
+  check: manual
+  severity: info
+  basis: standard
+  verified: false
+  sources:
+  - I07
+  note: 与 GB 的 75° 等价；未读原文
+- id: lines.weights.series
+  title: 线宽系列
+  standard: ISO 128-20:1996 / ISO 128-2:2022
+  clause: 线宽系列（公比 1:√2）
+  requirement: 线宽取 0.13、0.18、0.25、0.35、0.5、0.7、1、1.4、2
+  value:
+  - 0.13
+  - 0.18
+  - 0.25
+  - 0.35
+  - 0.5
+  - 0.7
+  - 1.0
+  - 1.4
+  - 2.0
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I06
+  - I11
+  next_step: 把线宽改成系列值
+  note: 与 GB/T 17450 等同；ISO 128-20 样张为扫描件，机器未能读出，待人核
+- id: lines.weights.count
+  title: 粗细两种线宽
+  standard: ISO 128-24:2014 / ISO 128-20
+  clause: 粗/细两种线宽
+  requirement: 机械图样用粗、细两种线宽
+  value: 2
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I09
+  - I06
+  next_step: 全图只保留粗、细两种线宽（图框、剖切符号用粗线宽，剖面线、尺寸线、文字用细线宽）
+- id: lines.weights.ratio
+  title: 粗细线宽比
+  standard: ISO 128-20:1996
+  clause: 线宽比
+  requirement: 粗线与细线宽度之比 2:1
+  value: 2.0
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources:
+  - I06
+  - I09
+  next_step: 按线型组别选粗/细，如 0.5/0.25 或 0.7/0.35（优先组）
+  note: 任务书与 ISO 128-20 通行表述；样张未能读出文本
+- id: lines.groups
+  title: 线型组别
+  standard: ISO 128-24:2014 / ISO 128-20
+  clause: 线型组
+  requirement: 粗/细线宽成组，优先 0.5/0.25 与 0.7/0.35（与对中符号 0.7 配套时取 0.7/0.35）
+  value:
+    iso128_20:
+    - - 0.25
+      - 0.13
+    - - 0.35
+      - 0.18
+    - - 0.5
+      - 0.25
+    - - 0.7
+      - 0.35
+    - - 1.0
+      - 0.5
+    - - 1.4
+      - 0.7
+    - - 2.0
+      - 1.0
+    preferred:
+    - - 0.7
+      - 0.35
+    - - 0.5
+      - 0.25
+    cad_groups_14665: {}
+  check: manual
+  severity: info
+  basis: standard
+  verified: false
+  sources:
+  - I06
+  - I09
+  note: 优先组的说法未读原文确认；cad_groups 为 GB/T 14665 专属，ISO 无对应，留空
+- id: lines.types
+  title: 图线类型及用途
+  standard: ISO 128-24:2014
+  clause: 表1 线型及用途
+  requirement: 按 ISO 128-24 的线型与用途选用（实线、虚线、点画线、双点画线等，用途与 GB/T 4457.4 基本一致）
+  value:
+    细实线: 尺寸线、尺寸界线、剖面线、指引线、过渡线等
+    波浪线: 断裂处边界线；视图与剖视图分界线（与双折线一张图一般只用一种）
+    双折线: 断裂处边界线；视图与剖视图分界线
+    粗实线: 可见棱边线、可见轮廓线、螺纹牙顶线、剖切符号用线等
+    细虚线: 不可见棱边线、不可见轮廓线
+    粗虚线: 允许表面处理的表示线
+    细点画线: 轴线、对称中心线、分度圆（线）、孔系分布的中心线、剖切线
+    粗点画线: 限定范围表示线
+    细双点画线: 相邻辅助零件轮廓线、可动零件极限位置轮廓线、轨迹线、中断线等
+  check: manual
+  severity: warning
+  basis: standard
+  verified: false
+  sources:
+  - I09
+  note: 用途文字沿用 GB 包，ISO 128-24 逐项对照未做
+- id: lines.element_lengths
+  title: 线素长度
+  standard: ISO 128-20:1996
+  clause: 表2 线素
+  requirement: 点 ≤0.5d、间隔 3d、画 12d、长画 24d、短画 6d（d 为线宽）
+  value:
+    dot_max: 0.5
+    gap: 3
+    dash: 12
+    long_dash: 24
+    short_dash: 6
+  check: manual
+  severity: info
+  basis: standard
+  verified: false
+  sources:
+  - I06
+  note: 与 GB/T 17450 等同；样张扫描件未读出文本
+- id: lines.priority
+  title: 图线重合优先顺序
+  standard: ISO 128-24:2014 / ISO 128-30
+  clause: 重合线优先顺序
+  requirement: ISO 对重合线优先级有规定（可见线 → 不可见线 → 剖切 → 中心线…），本包沿用 GB/T 14665 的顺序
+  value:
+  - 粗实线
+  - 细虚线
+  - 剖切线
+  - 轴线和对称中心线
+  - 细双点画线
+  - 尺寸界线和分界线
+  check: manual
+  severity: info
+  basis: derived
+  verified: false
+  sources:
+  - I09
+- id: layers.table
+  title: CAD 图层分层标识与颜色
+  standard: ISO 13567-2:1998 / 工程约定
+  clause: 图层名结构（agent / element / presentation）
+  requirement: ISO 13567 规定图层名的字段结构，没有规定颜色与线型取值；本包沿用 GB 表6 的分层标识与颜色作为出图与检查约定（derived/convention）
+  value:
+  - id: '01'
+    name: 粗实线
+    color: 白色
+    aci: 7
+    weight: thick
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 粗实线
+    - 轮廓线
+    - 可见轮廓线
+    - 图框
+    - 剖切符号
+  - id: '02'
+    name: 细实线
+    color: 绿色
+    aci: 3
+    weight: thin
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 细实线
+    - 波浪线
+    - 双折线
+  - id: '03'
+    name: 粗虚线
+    color: 白色
+    aci: 7
+    weight: thick
+    linetypes:
+    - DASHED
+    - HIDDEN
+    - ACAD_ISO02W100
+  - id: '04'
+    name: 细虚线
+    color: 黄色
+    aci: 2
+    weight: thin
+    linetypes:
+    - DASHED
+    - HIDDEN
+    - ACAD_ISO02W100
+    aliases:
+    - 细虚线
+    - 虚线
+    - 不可见轮廓线
+  - id: '05'
+    name: 细点画线
+    color: 红色
+    aci: 1
+    weight: thin
+    linetypes:
+    - CENTER
+    - DASHDOT
+    - ACAD_ISO04W100
+    - ACAD_ISO10W100
+    aliases:
+    - 细点画线
+    - 点画线
+    - 中心线
+    - 轴线
+  - id: '06'
+    name: 粗点画线
+    color: 棕色
+    aci: null
+    weight: thick
+    linetypes:
+    - CENTER
+    - DASHDOT
+    - ACAD_ISO04W100
+    - ACAD_ISO10W100
+    aliases:
+    - 粗点画线
+  - id: '07'
+    name: 细双点画线
+    color: 粉红色
+    aci: null
+    weight: thin
+    linetypes:
+    - PHANTOM
+    - DIVIDE
+    - ACAD_ISO05W100
+    - ACAD_ISO12W100
+    aliases:
+    - 细双点画线
+    - 双点画线
+    - 假想线
+  - id: 08
+    name: 尺寸线、投影连线、尺寸终端与符号细实线、尺寸和公差
+    color: 绿色
+    aci: 3
+    weight: thin
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 尺寸线
+    - 尺寸
+    - 标注
+    - 尺寸和公差
+  - id: 09
+    name: 参考圆（包括引出线及其终端）
+    color: 绿色
+    aci: 3
+    weight: thin
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 参考圆
+    - 引出线
+  - id: '10'
+    name: 剖面符号
+    color: 绿色
+    aci: 3
+    weight: thin
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 剖面符号
+    - 剖面线
+  - id: '11'
+    name: 文本（细实线）
+    color: 绿色
+    aci: 3
+    weight: thin
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 文本
+    - 文字
+    - 文本细实线
+  - id: '12'
+    name: 文本（粗实线）
+    color: 白色
+    aci: 7
+    weight: thick
+    linetypes:
+    - CONTINUOUS
+    aliases:
+    - 文本粗实线
+  - id: '13'
+    name: 用户选用
+    color: null
+    aci: null
+    weight: null
+    linetypes: []
+  - id: '14'
+    name: 用户选用
+    color: null
+    aci: null
+    weight: null
+    linetypes: []
+  - id: '15'
+    name: 用户选用
+    color: null
+    aci: null
+    weight: null
+    linetypes: []
+  exempt:
+  - '0'
+  - Defpoints
+  check: manual
+  severity: info
+  basis: convention
+  verified: false
+  sources:
+  - I09
+  note: ISO 13567 不规定屏幕颜色，颜色/ACI 是工程约定，沿用 GB 表2；ISO 13567 的字段式层名未实现。若采用 ISO 13567 层名，需另写层名映射
+- id: layers.known
+  title: 图层应在分层表里
+  standard: ISO 13567-2:1998 / 工程约定
+  clause: '-'
+  requirement: 使用的图层应能对应到表6 的分层标识（层名以标识号开头，或用表中的线型名称）
+  value:
+    table: layers.table
+  check: auto
+  severity: warning
+  basis: convention
+  verified: false
+  sources:
+  - I09
+  next_step: 把该图层的内容并入表6 对应的层（如"提示"文字并入 11 文本层），或用 13~15 用户选用层并在层名写明
+  note: ISO 13567 不规定颜色/线型；沿用 GB 包的检查约定
+- id: layers.id
+  title: 层名带分层标识号
+  standard: ISO 13567-2:1998 / 工程约定
+  clause: '-'
+  requirement: 层名宜带表6 的标识号（如 01粗实线、05细点画线），便于交换
+  value:
+    pattern: ^(\d{2})
+  check: auto
+  severity: warning
+  basis: convention
+  verified: false
+  sources:
+  - I09
+  note: ISO 13567 不规定颜色/线型；沿用 GB 包的检查约定
+  next_step: 层名前加标识号，如"粗实线"改"01粗实线"、"中心线"改"05细点画线"
+- id: layers.color
+  title: 图层颜色
+  standard: ISO 13567-2:1998 / 工程约定
+  clause: '-'
+  requirement: 图层颜色按线型取表2 的屏幕颜色
+  value:
+    table: layers.table
+  check: auto
+  severity: error
+  basis: convention
+  verified: false
+  sources:
+  - I09
+  next_step: 图层颜色改为表2 的颜色（粗实线白 7、细实线/尺寸/剖面线/文字 绿 3、细虚线黄 2、细点画线红 1）
+  note: ISO 13567 不规定颜色/线型；沿用 GB 包的检查约定
+- id: layers.linetype
+  title: 图层线型
+  standard: ISO 13567-2:1998 / 工程约定
+  clause: '-'
+  requirement: 图层线型与分层标识的线型一致
+  value:
+    table: layers.table
+  check: auto
+  severity: error
+  basis: convention
+  verified: false
+  sources:
+  - I09
+  next_step: 图层线型改为对应线型（虚线层 DASHED/HIDDEN、点画线层 CENTER、双点画线层 PHANTOM、其余 CONTINUOUS）
+  note: ISO 13567 不规定颜色/线型；沿用 GB 包的检查约定
+- id: scale.series
+  title: 比例系列
+  standard: ISO 5455:1979
+  clause: 表1 推荐比例
+  requirement: 推荐比例：缩小 1:2、1:5、1:10…（×10^n），放大 2:1、5:1、10:1…，1:1；无'第二系列'
+  value:
+    enlarge:
+      first:
+      - 1
+      - 2
+      - 5
+      second: []
+    reduce:
+      first:
+      - 1
+      - 2
+      - 5
+      second: []
+  labels:
+  - 比例
+  check: auto
+  severity: error
+  basis: standard
+  verified: false
+  sources: []
+  note: ISO 5455 的推荐比例（1:2 1:5 1:10 1:20 1:50 1:100 1:200 1:500 1:1000 1:2000 1:5000 1:10000；2:1 5:1 10:1 20:1 50:1）与 GB 第一系列一致；原文未读到（无可读来源），待核。GB
+    第二系列（1.5/2.5/3/4/6）不在 ISO 推荐内，这里置空，用到会按非推荐报
+  next_step: 换成系列内的比例，优先 1:1、1:2、1:5、2:1、5:1 等
+- id: dimension.angle_text
+  title: 角度数字水平书写
+  standard: ISO 129-1:2018
+  clause: 角度尺寸注法
+  requirement: 角度尺寸数字允许水平书写（方法之一，另一种沿尺寸线弧）；本包取水平书写以与 GB 一致
+  value:
+    text_rotation: 0
+    dim_vars:
+      dimtih: 1
+      dimtoh: 1
+  check: auto
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  next_step: 角度标注设 dimtih=1、dimtoh=1 并重生成；已分解的 "°" 文字旋转角改为 0
+  note: ISO 129-1 同时允许数字沿弧书写，因此'一律水平'是 GB 的收紧，ISO 下这里按 derived 取水平；原文未读
+- id: dimension.arrow
+  title: 尺寸线终端箭头
+  standard: ISO 129-1:2018
+  clause: 终端符号
+  requirement: 终端用闭合实心/空心箭头、斜线或圆点；闭合箭头长宽比取 GB 值
+  value:
+    min_length_factor: 6
+    width_factor: 1
+  check: auto
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  next_step: 加大 dimasz，使箭头长 ≥ 6×粗线宽（粗线 0.5 时 ≥3）
+  note: ISO 129-1 箭头比例未读到原文，沿用 GB 的 6d×d
+- id: dimension.text_direction
+  title: 线性尺寸数字方向
+  standard: ISO 129-1:2018
+  clause: 数字位置
+  requirement: 尺寸数字注在尺寸线上方或中断处，可按两种方向系统之一书写（对齐式或统一式），一张图只用一种
+  value:
+    avoid_sector_deg: 30
+  check: manual
+  severity: warning
+  basis: standard
+  verified: false
+  sources:
+  - I09
+  note: 与 GB 的 30° 避让做法不同，ISO 无该图例（未核）
+- id: dimension.extension_line
+  title: 尺寸界线
+  standard: ISO 129-1:2018
+  clause: 尺寸界线
+  requirement: 尺寸界线用细实线，超出尺寸线约 2
+  value:
+    beyond: 2
+  check: manual
+  severity: info
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  note: 超出量沿用 GB 的 2，ISO 129-1 取值未读
+- id: dimension.symbols
+  title: 尺寸符号
+  standard: ISO 129-1:2018
+  clause: 符号
+  requirement: 倒角 C / 45° 倒角与 EQS 均布按 ISO 129-1 / ISO 15786；沿用 GB 取值
+  value:
+    chamfer: C
+    equally_spaced: EQS
+    symbol_stroke_factor: 0.1
+  check: manual
+  severity: info
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  note: 符号表来自教材转引 GB/T 4458.4；GB/T 16675.2-2012 只见到 4.2.1 条例子"全部倒角C1.6"，EQS/C 具体条文未核
+- id: views.labels
+  title: 视图标注
+  standard: ISO 128-30 / ISO 128-34
+  clause: 视图标注
+  requirement: 向视图用大写字母标注，箭头指示投射方向
+  value:
+    letter_case: upper
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  note: 沿用 GB 做法，ISO 128-3x 未读
+- id: sections.labels
+  title: 剖视图标注
+  standard: ISO 128-40:2001
+  clause: 剖切线标注
+  requirement: 剖切线用粗点画线两端加粗，箭头指示方向，剖视图标 A-A
+  value:
+    cut_mark_width_factor:
+    - 1
+    - 1.5
+    cut_mark_length:
+    - 5
+    - 10
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  note: ISO 128-40 原文未读；粗短画长度沿用 GB 数值
+- id: hatch.metal
+  title: 剖面符号（金属）
+  standard: ISO 128-50:2001
+  clause: 剖面线
+  requirement: 剖面线为细实线，间隔相等，相对主要轮廓或对称线成 45°；涂黑相邻区域间留缝（≥0.7）
+  value:
+    angle: 45
+    line: thin
+    black_gap_min: 0.7
+    line_angles:
+    - 45
+    - 135
+    dxf_patterns:
+      ANSI31: 45
+  check: manual
+  severity: warning
+  basis: standard
+  verified: false
+  sources:
+  - I10
+  note: 仅见 ISO 128-50 范围摘要；45°、0.7 取值来自 GB 与通行做法，未读 ISO 原文；ISO 128-50 对材料不分金属/非金属（用图案区分，不强制）
+- id: hatch.nonmetal
+  title: 剖面符号（非金属）
+  standard: ISO 128-50:2001
+  clause: 材料图案
+  requirement: ISO 128-50 的材料图案为可选；非金属用交叉线是 GB 做法，ISO 无强制对应
+  value:
+    line: thin
+    crossed: true
+    line_angles:
+    - 45
+    - 135
+    dxf_patterns:
+      ANSI37: 45
+  check: manual
+  severity: warning
+  basis: derived
+  verified: false
+  sources:
+  - I10
+  note: 图例出自教材表6-1（S18，引 GB/T 4457.5-1984），2013 版原文图例未核；DXF 图案名 ANSI37（45° 交叉线）是工程约定
+- id: hatch.material
+  title: 剖面线与材料类别一致
+  standard: ISO 128-50:2001
+  clause: '-'
+  requirement: HATCH 的图案、倾角应与该剖面区域标注的材料类别对应的剖面符号一致（金属见 hatch.metal，非金属见 hatch.nonmetal）
+  value:
+    categories:
+      metal: hatch.metal
+      nonmetal: hatch.nonmetal
+    xdata_appid: CADKIT
+    xdata_key: material
+    layer_keywords:
+      nonmetal:
+      - 非金属
+      - 塑料
+      - 塑胶
+      - 橡胶
+      - 尼龙
+      - nonmetal
+      - plastic
+      metal:
+      - 金属
+      - 钢
+      - 铝
+      - 铜
+      - 铁
+      - metal
+      - steel
+  check: auto
+  severity: warning
+  basis: convention
+  verified: false
+  sources:
+  - I10
+  note: 工程约定：沿用 GB 包的材料类别识别方式
+  next_step: 按材料类别改剖面线图案（金属 ANSI31 45°，非金属 ANSI37 交叉网格），或修正 XDATA/图层上的材料类别
+- id: hatch.areas
+  title: 剖面区域表示法
+  standard: ISO 128-50:2001
+  clause: 全文
+  requirement: 剖面区域表示法（剖面线、涂黑、薄断面）按 ISO 128-50
+  value: null
+  check: manual
+  severity: info
+  basis: standard
+  verified: false
+  sources:
+  - I10
+  note: 只拿到标准元数据，正文未核
+- id: dimension.simplified
+  title: 简化注法
+  standard: ISO 129-1:2018
+  clause: '-'
+  requirement: 简化注法按 ISO 129-1 / ISO 15786
+  value: null
+  check: manual
+  severity: info
+  basis: derived
+  verified: false
+  sources:
+  - I09
+  note: 只见到预览到 4.2.1，具体条文未核
+- id: tolerance.general_linear
+  title: 线性尺寸一般公差
+  standard: ISO 2768-1:1989
+  clause: 表1 线性尺寸极限偏差
+  requirement: 未注公差按 ISO 2768-1 的 f/m/c/v 等级，标注 'ISO 2768-m'；数值与 GB/T 1804 同级一致（等同采用）
+  value:
+    ranges:
+    - - 0.5
+      - 3
+    - - 3
+      - 6
+    - - 6
+      - 30
+    - - 30
+      - 120
+    - - 120
+      - 400
+    - - 400
+      - 1000
+    - - 1000
+      - 2000
+    - - 2000
+      - 4000
+    f:
+    - 0.05
+    - 0.05
+    - 0.1
+    - 0.15
+    - 0.2
+    - 0.3
+    - 0.5
+    - null
+    m:
+    - 0.1
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.5
+    - 0.8
+    - 1.2
+    - 2
+    c:
+    - 0.2
+    - 0.3
+    - 0.5
+    - 0.8
+    - 1.2
+    - 2
+    - 3
+    - 4
+    v:
+    - null
+    - 0.5
+    - 1
+    - 1.5
+    - 2.5
+    - 4
+    - 6
+    - 8
+  check: planned
+  severity: warning
+  basis: standard
+  verified: false
+  sources: []
+  note: 数值沿用 GB 包（GB/T 1804 等同 ISO 2768-1），ISO 原文未取得，待核；GB 与 ISO 的最小尺寸段（0.5~3）一致性未逐项对表
+- id: tolerance.notation
+  title: 尺寸公差注法
+  standard: ISO 129-1:2018 / ISO 286-1
+  clause: 公差注法
+  requirement: 偏差数字小一号、对称偏差同高，沿用 GB 做法
+  value:
+    deviation_size_step: -1
+    symmetric_same_height: true
+  check: planned
+  severity: error
+  basis: derived
+  verified: false
+  sources:
+  - I09
+- id: tolerance.fit_codes
+  title: 公差带代号
+  standard: ISO 286-1:2010
+  clause: 代号规则
+  requirement: 公差带代号由基本偏差字母与 IT 等级数字组成（H7、h7），与 GB/T 1800.1 等同采用
+  value: null
+  check: planned
+  severity: info
+  basis: standard
+  verified: false
+  sources: []
+  note: ISO 286-1 原文未取得
+- id: gdt.frame
+  title: 几何公差框格
+  standard: ISO 1101:2017
+  clause: 公差框格
+  requirement: 公差框格分两格或更多格；框格高度 2h，框内字高同尺寸数字（h）
+  value:
+    parts:
+    - 2
+    - 3
+    datum_cells:
+    - 1
+    - 3
+    height_factor: 2
+    text_height_factor: 1
+    line: thin
+  check: planned
+  severity: error
+  basis: derived
+  verified: false
+  sources: []
+  note: 沿用 GB 取值（GB/T 1182 等同 ISO 1101）；ISO 1101 原文未取得
+- id: gdt.datum
+  title: 基准符号
+  standard: ISO 5459:2011
+  clause: 基准符号
+  requirement: 基准字母注在方格内，连到涂黑或空白三角形
+  value:
+    triangle:
+    - filled
+    - blank
+    box_height_factor: 2
+  check: planned
+  severity: error
+  basis: derived
+  verified: false
+  sources: []
+  note: ISO 5459 原文未取得，沿用 GB
+- id: surface.symbol
+  title: 表面结构图形符号比例
+  standard: ISO 1302:2002 / ISO 21920-1:2021
+  clause: 符号比例（引 ISO 81714-1）
+  requirement: 符号尺寸随字高 h：线宽 d'=d=h/10，H1=1.4h，H2(最小)=3h；ISO 21920-1 取代 ISO 1302
+  value:
+    h:
+    - 2.5
+    - 3.5
+    - 5
+    - 7
+    - 10
+    - 14
+    - 20
+    d:
+    - 0.25
+    - 0.35
+    - 0.5
+    - 0.7
+    - 1
+    - 1.4
+    - 2
+    H1:
+    - 3.5
+    - 5
+    - 7
+    - 10
+    - 14
+    - 20
+    - 28
+    H2_min:
+    - 7.5
+    - 10.5
+    - 15
+    - 21
+    - 30
+    - 42
+    - 60
+  check: planned
+  severity: error
+  basis: derived
+  verified: false
+  sources: []
+  note: ISO 81714-1 比例与 GB/T 131 附录A 同源；ISO 原文未取得
+- id: layout.text_inside_frame
+  title: 文字在图框内
+  standard: 工程约定
+  clause: '-'
+  requirement: 除分区编号外，图样上的文字应在图框线以内
+  value:
+    allow_zone_labels: true
+  check: auto
+  severity: error
+  basis: convention
+  verified: false
+  sources: []
+  note: 标准原文"图形只能画在图框内"的句子未逐字核对，作为工程约定使用
+  next_step: 把文字移到图框线以内
+- id: layout.text_clear_of_lines
+  title: 文字不压标题栏线
+  standard: 工程约定
+  clause: '-'
+  requirement: 标题栏、明细栏里的文字不得压在格线上
+  value:
+    scope: title_block
+  check: auto
+  severity: warning
+  basis: convention
+  verified: false
+  sources: []
+  next_step: 缩小字高或移动文字，让文字完整落在格子里

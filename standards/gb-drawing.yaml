@@ -1,0 +1,945 @@
+# GB 机械制图规则包（数据，不写死在代码里）。格式说明见同目录 README.md。
+# 键名与标准无关（sheet.* / title_block.* / text.* / lines.* / layers.* / dimension.* / scale.* / layout.* …），
+# 以后 iso-drawing.yaml 用同一套键就能切换；检查器（scripts/cadkit/drawing_check.py）只按键取值。
+# 每个数值都有出处（sources 里的编号）；verified: false 的条目是"未找到确证 / 来源冲突 / 只有第三方转载"，待人核对。
+
+pack:
+  id: gb-drawing
+  title: 机械工程图样国家标准（GB/T）制图规则包
+  kind: drawing
+  version: 0.1.0
+  updated: "2026-12-12"
+  units: {length: mm, angle: deg, lineweight: mm}
+  note: >-
+    覆盖 GB/T 14689、10609.1/.2、14691、4457.4、17450、14665、4458.1/.4/.5/.6、4457.5、14690、1804、131、
+    16675.2、17453、1182、1800.1。check: auto 由检查器自动查；manual 需人工审图；planned 计划实现（先收数值）。公差类（tolerance.notation/fit_codes、gdt.*、surface.symbol）只查带 CADKIT XDATA 的标注（cadkit.drawing 画的）。
+
+# 检查容差：工程约定，不是标准数值（标准给的是名义值）。检查器所有比较都用这里的容差。
+tolerances:
+  length:        {value: 0.5,  unit: mm, note: 幅面、图框边距、标题栏尺寸的比较容差（GB/T 14689 对中符号位置误差 ≤0.5，借用同一量级）}
+  text_height:   {value: 0.05, unit: mm, note: 字高与系列值的比较容差}
+  width_factor:  {value: 0.05, unit: "", note: 汉字宽度因子与 1/√2 的比较容差}
+  lineweight_ratio: {value: 0.1, unit: "", note: 粗细线宽比与 2:1 的相对容差（10%）}
+  angle:         {value: 0.5,  unit: deg, note: 文字"水平"的角度容差}
+  title_block_min_height: {value: 15, unit: mm, note: 识别标题栏外框时，候选矩形的最小高度（排除栏内小格）}
+  text_line_clearance: {value: 0.3, unit: mm, note: 判断文字压线时，文字外框向内收缩的量（抵消字体度量误差）}
+  zone_label_max_chars: {value: 2, unit: char, note: 图框外允许出现的分区编号文字最大字数}
+  scale_value_dx: {value: 12, unit: mm, note: 找比例值时，标签正下方相邻格的横向偏移上限（≈GB/T 10609.1 图A.1 比例格宽 12；右边同行不限，取最近）}
+  scale_value_dy: {value: 12, unit: mm, note: 找比例值时，标签正下方相邻格的纵向搜索范围（≈ 图A.1 行高 9~10）}
+  table_cell_max_height: {value: 15, unit: mm, note: 判断文字在表格单元格里：上下格线间距上限（明细栏表头 14、行高 7）}
+  table_cell_max_width: {value: 80, unit: mm, note: 判断文字在表格单元格里：左右格线到文字中心的距离上限}
+
+sources:
+  S01: {title: "GB/T 14665-2012 机械工程 CAD 制图规则（全文扫描）", url: "http://down.foodmate.net/standard/sort/3/36516.html", accessed: "2026-12-11", reliability: original}
+  S02: {title: "GB/T 10609.1-2008 技术制图 标题栏（原文扫描预览）", url: "https://www.bzxz.net/bzxz/133901.html", accessed: "2026-12-11", reliability: original}
+  S03: {title: "GB/T 10609.2-2009 技术制图 明细栏（原文扫描预览）", url: "https://www.bzxz.net/bzxz/148386.html", accessed: "2026-12-11", reliability: original}
+  S04: {title: "GB/T 18229-2000 CAD 工程制图规则（全文，合肥学院网站）", url: "https://www.hfuu.edu.cn/_upload/article/files/e8/48/85797b1e43daa714927659440f24/222cf98e-c033-4f7a-a3dc-402b9f702e52.pdf", accessed: "2026-12-11", reliability: original}
+  S05: {title: "GB/T 14689-2008 英文版预览（表1 基本幅面）", url: "https://www.chinesestandard.net/PDF/English.aspx/GBT14689-2008", accessed: "2026-12-11", reliability: original_translation}
+  S06: {title: "清华大学出版社《机械制图(非机类)(第4版)》样章 表1-2、字体", url: "https://www.tup.tsinghua.edu.cn/upload/books/yz/089739-01.pdf", accessed: "2026-12-11", reliability: textbook}
+  S07: {title: "《机械制图工程手册（第二版）》1.2 节 图纸幅面和格式", url: "https://m.yunqi.qq.com/read/25794949/6", accessed: "2026-12-11", reliability: textbook}
+  S08: {title: "机械设计在线工具 制图字体（GB/T 14691 转述）", url: "https://www.mechtool.cn/drawingandaccuracy/drawingandaccuracy_drawingfont.html", accessed: "2026-12-11", reliability: website}
+  S09: {title: "GB/T 4457.4-2002 机械制图 图样画法 图线（全文，深圳大学）", url: "https://it.szu.edu.cn/__local/7/A7/75/7910879BBC6B60AD8C396BAC673_A42C7296_CEB63.pdf", accessed: "2026-12-11", reliability: original}
+  S10: {title: "ISO 128-20:1996 样张（GB/T 17450 等同采用）", url: "https://cdn.standards.iteh.ai/samples/1408/f62555427b87436eafe1e6abc5271860/ISO-128-20-1996.pdf", accessed: "2026-12-11", reliability: original}
+  S11: {title: "GB/T 17450-1998 技术制图 图线（中文转载）", url: "https://www.yuanlin8.com/guifan/jianzhu/e10914e8.html", accessed: "2026-12-11", reliability: original_reprint}
+  S12: {title: "《机械制图工程手册（第二版）》表1-12 线素长度", url: "https://m.aikan.qq.com/read/1025794949/11", accessed: "2026-12-11", reliability: textbook}
+  S13: {title: "清华大学出版社《机械制图(第三版)》洪友伦 样章（比例、箭头、符号表）", url: "https://www.tup.tsinghua.edu.cn/upload/books/yz/072298-01.pdf", accessed: "2026-12-11", reliability: textbook}
+  S14: {title: "GB/T 4458.4-2003 尺寸注法（原文前 3 页预览）", url: "https://img.antpedia.com/standard/pdf/J04/1702/GB-T4458.4-2003.pdf", accessed: "2026-12-11", reliability: original_partial}
+  S15: {title: "清华大学出版社《画法几何及机械制图》样章 表1-5 尺寸注法", url: "https://www.tup.tsinghua.edu.cn/upload/books/yz/084051-01.pdf", accessed: "2026-12-11", reliability: textbook}
+  S16: {title: "长江大学《〈机械制图〉新标准学习》", url: "https://wlxy.yangtzeu.edu.cn/__local/E/99/6E/C1BD01FFD9788E5DCE3232BED03_E52E1DFD_78536.pdf", accessed: "2026-12-11", reliability: teaching}
+  S17: {title: "GB/T 4458.6-2002 机械制图 图样画法 剖视图和断面图（全文，深圳大学）", url: "https://it.szu.edu.cn/__local/0/F5/A5/253FE48A3D8D6E2E3A29B6AD5DD_5895FB86_64946.pdf", accessed: "2026-12-11", reliability: original}
+  S18: {title: "陈忠建《机械制图》（南京大学出版社）样章", url: "https://www.gxjccb.com/uploads/bigfile/20201028/File_5f994a9623c80.pdf", accessed: "2026-12-11", reliability: textbook}
+  S19: {title: "GB/T 4457.5-2013 剖面符号 英文版预览", url: "https://www.chinesestandard.net/PDF/English.aspx/GBT4457.5-2013", accessed: "2026-12-11", reliability: original_translation}
+  S20: {title: "GB/T 16675.2-2012 简化表示法 第2部分 尺寸注法 英文版预览", url: "https://www.chinesestandard.net/PDF/English.aspx/GBT16675.2-2012", accessed: "2026-12-11", reliability: original_translation}
+  S21: {title: "GB/T 1804 线性尺寸一般公差查询工具（第三方）", url: "https://qetools.cn/gb1804/", accessed: "2026-12-11", reliability: third_party}
+  S22: {title: "GB/T 4458.5-2003 尺寸公差与配合注法（全文转载，OCR）", url: "https://www.beitest.com/zixunxinxi/biaozhun/19105.html", accessed: "2026-12-11", reliability: original_reprint}
+  S23: {title: "GB/T 1182-2018 几何公差 形状、方向、位置和跳动公差标注（全文 PDF）", url: "https://emlog.josen.net/content/uploadfile/202601/68c61769397044.pdf", accessed: "2026-12-11", reliability: original}
+  S24: {title: "广东工业大学 机械制图课件（几何公差、表面结构）", url: "https://courses.gdut.edu.cn/mod/resource/view.php?id=49164", accessed: "2026-12-11", reliability: teaching}
+  S25: {title: "中南大学出版社 粗糙度标注方法新旧标准对比", url: "https://qr.csupress.com.cn/uploadFiles/101/1061/pdf/5-6%20%E7%B2%97%E7%B3%99%E5%BA%A6%E6%A0%87%E6%B3%A8%E6%96%B9%E6%B3%95%E6%96%B0%E6%97%A7%E6%A0%87%E5%87%86%E5%AF%B9%E6%AF%94.pdf", accessed: "2026-12-11", reliability: textbook}
+  S26: {title: "机械设计在线 标题栏示意图（疑为旧版画法）", url: "https://www.mechdoc.cn/images/drawingandaccuracy/drawingandaccuracy_index4.gif", accessed: "2026-12-11", reliability: website}
+  S27: {title: "GB/T 1800.1-2020 英文版预览", url: "https://www.chinesestandard.net/PDF/English.aspx/GBT1800.1-2020", accessed: "2026-12-11", reliability: original_translation}
+  S28: {title: "《机械制图（AR版）》图纸幅面", url: "https://m.yunqi.qq.com/read/34232309/10", accessed: "2026-12-11", reliability: textbook}
+  S30: {title: "GB/T 4458.2-2003 机械制图 装配图中零、部件序号及其编排方法（原文扫描预览）", url: "https://www.bzxz.net/bzxz/22574.html", accessed: "2026-12-12", reliability: original}
+  S29: {title: "ezdxf 文档 ezdxf.colors：ACI 1 红、2 黄、3 绿、4 青、5 蓝、6 品红、7 白/黑（工程约定）", url: "https://ezdxf.mozman.at/docs/colors.html", accessed: "2026-12-12", reliability: vendor_doc}
+
+rules:
+  # ---------------- 文件 ----------------
+  - id: drawing.units
+    title: 图形单位为毫米
+    standard: 工程约定（对应 GB/T 4458.4 图样尺寸以 mm 为单位）
+    clause: "DXF $INSUNITS"
+    requirement: DXF 的 $INSUNITS 应为 4（毫米）；0（无单位）视为未声明
+    value: {insunits_mm: 4, insunits_unitless: 0}
+    check: auto
+    severity: error
+    basis: convention
+    verified: false
+    sources: []
+    next_step: 出图时设 doc.units = ezdxf.units.MM 并写 $INSUNITS=4；若原图是英寸，先按 25.4 缩放再出图
+
+  # ---------------- 图纸幅面与格式 GB/T 14689-2008 ----------------
+  - id: sheet.sizes
+    title: 基本幅面尺寸 B×L
+    standard: GB/T 14689-2008
+    clause: 表1
+    requirement: 图纸幅面优先用基本幅面 A0~A4（可横放或竖放）
+    value: {A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297]}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+    next_step: 把图纸边界线画成 A0~A4 之一（如 A3 横放 420×297），左下角放在原点
+
+  - id: sheet.frame.margins
+    title: 图框周边尺寸 a / c / e
+    standard: GB/T 14689-2008
+    clause: 表1
+    requirement: 留装订边时装订边 a，其余三边 c；不留装订边时四边均为 e
+    value:
+      binding: {a: 25, c: {A0: 10, A1: 10, A2: 10, A3: 5, A4: 5}}
+      no_binding: {e: {A0: 20, A1: 20, A2: 10, A3: 10, A4: 10}}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S06, S07]
+    next_step: 按表改图框线位置；A3 留装订边时为左 25、上右下各 5
+
+  - id: sheet.frame.line
+    title: 图框线用粗实线
+    standard: GB/T 14689-2008
+    clause: "4.1"
+    requirement: 图框线用粗实线绘制（线宽与图中粗实线相同）
+    value: {line: thick}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S06]
+    next_step: 把图框线放到粗实线图层，线宽设成与粗实线相同
+
+  - id: sheet.centering_marks
+    title: 对中符号
+    standard: GB/T 14689-2008
+    clause: "4.3 对中符号"
+    requirement: 四边中点处画对中符号，粗实线、线宽不小于 0.5，从纸边界开始伸入图框内约 5，位置误差不大于 0.5
+    value: {line: thick, min_width: 0.5, inside_frame: 5, position_tol: 0.5}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S07, S28]
+    note: 伸入图框内长度原文为"5mm"（S07），另一教材写"约5mm"（S28）；检查时按 5±容差
+    next_step: 在图纸四条边的中点各画一条粗实线，从纸边界画到图框线内 5 mm
+
+  - id: sheet.zones
+    title: 图幅分区
+    standard: GB/T 14689-2008
+    clause: "4.4 图幅分区"
+    requirement: 必要时分区；分区数为偶数，每区长 25~75 mm；竖向大写字母自上而下、横向数字自左向右
+    value: {even: true, zone_length: [25, 75], rows: uppercase_top_down, cols: digits_left_right}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S07]
+
+  - id: sheet.orientation_mark
+    title: 方向符号
+    standard: GB/T 14689-2008
+    clause: "4.3 方向符号"
+    requirement: 使用预先印制图纸且需改变方向时，在下边对中符号处画细实线等边三角形方向符号
+    value: {line: thin, shape: equilateral_triangle}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S07]
+
+  # ---------------- 标题栏 GB/T 10609.1-2008 ----------------
+  - id: title_block.size
+    title: 标题栏外形尺寸
+    standard: GB/T 10609.1-2008
+    clause: "5 尺寸与格式，图2/图3/附录A 图A.1"
+    requirement: 标题栏宽 180，高不大于 56（图2/图3 标注"56max"）；附录A（资料性）举例为 8 行×7=56
+    # height_max 是检查上限（56max）；height / row_height / rows 是附录A（资料性）举例的 8×7=56，供出图工具排版用
+    value: {width: 180, height_max: 56, height: 56, row_height: 7, rows: 8}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S02]
+    next_step: 按 180×56 重画标题栏（8 行，每行 7），外框粗实线、内格细实线
+
+  - id: title_block.position
+    title: 标题栏位置
+    standard: GB/T 10609.1-2008 / GB/T 14689-2008
+    clause: "10609.1 3.2；14689 4.2"
+    requirement: 标题栏配置在图框右下角，右边和下边与图框线重合
+    value: {anchor: bottom_right}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S02, S07]
+    next_step: 把标题栏外框的右下角对齐到图框线的右下角
+
+  - id: title_block.fields
+    title: 标题栏必需栏目
+    standard: GB/T 10609.1-2008
+    clause: "4.1.1~4.1.4"
+    requirement: 标题栏由更改区、签字区、其他区、名称及代号区组成，各区栏目齐全
+    value:
+      zones:
+        - {zone: 更改区, fields: [{name: 标记, any_of: [标记]}, {name: 处数, any_of: [处数]}, {name: 分区, any_of: [分区]},
+                                  {name: 更改文件号, any_of: [更改文件号]}, {name: 签名, any_of: [签名]},
+                                  {name: 年月日, any_of: [年月日, [年, 月, 日], 日期]}]}
+        - {zone: 签字区, fields: [{name: 设计, any_of: [设计]}, {name: 审核, any_of: [审核]}, {name: 工艺, any_of: [工艺]},
+                                  {name: 标准化, any_of: [标准化]}, {name: 批准, any_of: [批准]}]}
+        - {zone: 其他区, fields: [{name: 材料标记, any_of: [材料]}, {name: 阶段标记, any_of: [阶段标记]},
+                                  {name: 重量, any_of: [重量, 质量]}, {name: 比例, any_of: [比例]},
+                                  {name: 共张第张, any_of: [[共, 张, 第]]}]}
+        - {zone: 名称及代号区, fields: [{name: 图样代号, any_of: [图号, 代号]}]}
+      # any_of 的元素：字符串 = 某一条文字里含这个词；列表 = 列表里每个词都在标题栏某条文字里出现
+      name_zone: {from_right: 50, note: "名称及代号区宽 50（=180-80-50 推算）；检查该区内有文字作为图样名称"}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S02]
+    note: 材料、图号两栏在原标准里是"材料标记""图样代号"的填写格，本工具按常用标签文字识别；名称区宽 50 为推算值
+    next_step: 按 GB/T 10609.1 补全缺的栏目（更改区：标记/处数/分区/更改文件号/签名/年月日；签字区：设计/审核/工艺/标准化/批准；其他区：材料/阶段标记/重量/比例/共 张 第 张）
+
+  - id: title_block.zone_layout
+    title: 标题栏各分区格子尺寸
+    standard: GB/T 10609.1-2008
+    clause: "附录A 图A.1"
+    requirement: 更改区与签字区各宽 80，其他区宽 50，名称及代号区宽 50（推算）；行高 7
+    value:
+      change_zone: {width: 80, columns: [10, 10, 16, 16, 12, 16], headers: [标记, 处数, 分区, 更改文件号, 签名, 年月日]}
+      sign_zone: {width: 80, columns: [12, 12, 16, 12, 12, 16], first_row: [设计, 签名, 年月日, 标准化, 签名, 年月日]}
+      other_zone: {width: 50, columns: [26, 12, 12], stage_cell: 6.5, row_heights_right: [10, 9, 9]}
+      name_zone: {width: 50, heights: {unit_name: 17, drawing_name: 18, drawing_code_and_projection: 21}}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S02, S26]
+    note: >-
+      附录A 是"资料性附录"（格式举例，不是强制格子尺寸），故本条只人工参照。2026-12-12 复看原文扫描：名称及代号区右侧标注 18（图样名称）、
+      21（图样代号+投影符号），其他区右侧 10/9/(9)；S26 的 20/18 为旧版画法。单位名称高 17、名称区宽 50 为推算值。
+
+  - id: title_block.label_text
+    title: 标题栏、明细栏、表格格子内的栏目名
+    standard: GB/T 10609.1-2008（字体按 GB/T 14691）
+    clause: "3.3"
+    requirement: >-
+      标题栏中的字体（签字除外）应符合 GB/T 14691；标准没有规定栏目名的字高（已查 10609.1 第3~5章和附录A）。
+      工程约定：格宽固定（如"更改文件号"在 16 宽格里），格子内栏目名字高仍按系列且汉字不小于 3.5，宽度因子允许降到 0.6，报 info
+    value: {width_factor_min: 0.6, scope: [title_block, bom, table_cells]}
+    check: auto
+    severity: info
+    basis: convention
+    verified: false
+    sources: [S02]
+    note: >-
+      3.3 条原文已核（S02）；0.6 下限是工程约定，不是标准数值。理由：TTF 仿宋按 DXF 字高缩放时汉字字面约为字高的 1.3~1.4 倍，
+      3.5 字高×0.7 宽的 5 字栏目名装不进 16 宽的格子；没找到 GB/T 10609.1 原图或权威模板给出栏目名字高，查到后应改为标准值
+    next_step: 栏目名宽度因子不低于 0.6；更窄时改用 2 行或换 SHX 大字体 gbcbig.shx
+
+  - id: title_block.lines
+    title: 标题栏线型
+    standard: GB/T 10609.1-2008
+    clause: "3.4"
+    requirement: 标题栏线型按 GB/T 17450 的粗实线和细实线绘制（图例为外框粗、内格细）
+    value: {outer: thick, inner: thin}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S02]
+    note: 原文只写"按粗实线和细实线绘制"，"外框粗、内格细"由图例推断
+
+  # ---------------- 明细栏 GB/T 10609.2-2009 ----------------
+  - id: bom.layout
+    title: 明细栏格式（装配图）
+    standard: GB/T 10609.2-2009
+    clause: "附录A 图A.1 / 图A.2；3.2.1"
+    requirement: 明细栏配置在标题栏上方，由下而上填写；格式（一）总宽 180，表头高 14，行高 7
+    value:
+      format_1: {width: 180, header_height: 14, row_height: 7,
+                 columns: [{序号: 8}, {代号: 40}, {名称: 44}, {数量: 8}, {材料: 38}, {质量单件: 10}, {质量总计: 12}, {备注: 20}]}
+      format_2: {width: 100, header_height: 14, row_height: 7,
+                 columns: [{序号: 8}, {代号: 30}, {名称: 38}, {数量: 8}, {备注: 16}]}
+      position: above_title_block
+      fill_order: bottom_up
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S03]
+    note: 2009 版栏目名为"质量"（非"重量"）；分区代号必要时填在备注栏
+
+  # ---------------- 字体 GB/T 14691-1993 / GB/T 14665-2012 ----------------
+  - id: text.heights
+    title: 字高系列
+    standard: GB/T 14691-1993
+    clause: "3.1 字号"
+    requirement: 字体高度 h 只能取 1.8、2.5、3.5、5、7、10、14、20；更大按 √2 递增
+    value: [1.8, 2.5, 3.5, 5, 7, 10, 14, 20]
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S06, S13, S08]
+    next_step: 把字高改成系列里最接近的值（如 3.2→3.5、2.8→2.5 或 3.5、4.2→5）；尺寸文字改 dimtxt
+    note: 检查范围包括 TEXT、MTEXT（含 \H 内联字高）、块内文字、ATTRIB、DIMENSION 的 dimtxt×dimscale
+
+  - id: text.cjk_min_height
+    title: 汉字最小字高
+    standard: GB/T 14691-1993
+    clause: "3.2"
+    requirement: 汉字高度不应小于 3.5
+    value: 3.5
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S06, S13]
+    next_step: 汉字字高至少 3.5
+
+  - id: text.cjk_font
+    title: 汉字长仿宋体
+    standard: GB/T 14691-1993 / GB/T 18229-2000
+    clause: "14691 3.2；18229 表6"
+    requirement: 图中汉字写成长仿宋体（GB/T 18229 字体文件 HZCF.*）
+    value:
+      font_patterns: [simfang, fangsong, 仿宋, hzcf, gbcbig, fs_gb2312, stfangso]
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S06, S04]
+    note: 字体文件名清单是工程约定（Windows 仿宋 simfang.ttf、AutoCAD 大字体 gbcbig.shx、GB/T 18229 的 HZCF）
+    next_step: 文字样式字体改为仿宋（simfang.ttf）或 SHX 大字体 gbcbig.shx，宽度因子 0.7
+
+  - id: text.cjk_width_factor
+    title: 汉字字宽
+    standard: GB/T 14691-1993
+    clause: "3.2"
+    requirement: 汉字字宽一般为 h/√2（宽度因子约 0.707）
+    value: 0.707
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S06]
+    next_step: 汉字文字样式宽度因子设为 0.7
+
+  - id: text.latin_font
+    title: 字母与数字字体
+    standard: GB/T 14691-1993 / GB/T 14665-2012
+    clause: "14691 3.3~3.4（A 型 d=h/14、B 型 d=h/10）；14665 5.1/5.3 正体输出"
+    requirement: 数字字母用 A 型或 B 型字体（等同 ISO 3098），一般以正体输出
+    value:
+      font_patterns: [gbenor, gbeitc, isocp, isoct, isocpeur, isocteur, iso3098, hzcf, simfang, fangsong, 仿宋]
+      stroke_ratio: {A: 0.0714, B: 0.1}
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S06, S01]
+    note: 字体文件名清单是工程约定（AutoCAD gbenor/gbeitc.shx、ISO 3098 字体 isocp*）
+    next_step: 数字字母样式改用 gbenor.shx 或 isocpeur.ttf
+
+  - id: text.heights_by_sheet
+    title: 按图幅选字高（CAD）
+    standard: GB/T 14665-2012
+    clause: "5.6 表3"
+    requirement: >-
+      字母与数字：A0/A1 为 5，A2~A4 为 3.5；汉字：A0/A1 为 7，A2~A4 为 5。
+      按文字类别执行：尺寸数字等于字母数字值；视图名称与剖切字母取字母数字值或大一号；零件序号比尺寸数字大一号或两号（GB/T 4458.2）；
+      正文汉字不小于汉字值；其他正文字母数字不小于字母数字值
+    value:
+      latin: {A0: 5, A1: 5, A2: 3.5, A3: 3.5, A4: 3.5}
+      cjk: {A0: 7, A1: 7, A2: 5, A3: 5, A4: 5}
+      # 类别：base 取哪个基准（latin/cjk 为表3 值，dimension 为图上尺寸数字实际字高）；mode equal 时 steps 是相对基准在字高系列里升几号
+      categories:
+        dimension:
+          name: 尺寸数字
+          base: latin
+          mode: equal
+          steps: [0]
+          basis_text: GB/T 14665 表3
+          verified: true
+        view_label:
+          name: 视图名称/剖切字母
+          pattern: '[A-Z]{1,2}(\s*[-–—]\s*[A-Z]{1,2})?(\s+\d+(\.\d+)?\s*[:：]\s*\d+(\.\d+)?)?|[IVX]{1,4}(\s+\d+(\.\d+)?\s*[:：]\s*\d+(\.\d+)?)?'
+          base: latin
+          mode: equal
+          steps: [0, 1]
+          severity: warning
+          basis_text: 教材通行做法（视图名、剖切字母比尺寸数字大一号），标准原文未找到
+          verified: false
+          next_step: 视图名称、剖切字母用字母数字字高或大一号（A3：3.5 或 5）
+        item_number:
+          name: 零件序号
+          pattern: '\d{1,3}'
+          base: dimension
+          mode: equal
+          steps: [1, 2]
+          basis_text: GB/T 4458.2-2003 4.1.1~4.1.3 序号字号比尺寸数字大一号或两号
+          verified: true
+          next_step: 序号字高比尺寸数字大一号或两号（尺寸 3.5 时用 5 或 7）
+        body_cjk:
+          name: 正文汉字
+          base: cjk
+          mode: at_least
+          basis_text: GB/T 14665 表3
+          verified: true
+          next_step: 技术要求、注释等正文汉字字高不小于表3 值（A3 为 5）
+        body_latin:
+          name: 正文字母数字
+          base: latin
+          mode: at_least
+          basis_text: GB/T 14665 表3
+          verified: true
+          next_step: 正文里的字母数字字高不小于表3 值（A3 为 3.5）
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S01, S30]
+    note: >-
+      自动检查范围：DIMENSION（dimtxt×dimscale）与图框内、标题栏/明细栏/表格单元格以外的文字；格子里的文字按 title_block.label_text 处理。
+      识别方法：视图名称/剖切字母只按文字内容模式识别（如 A、A–A、B-B 20:1、I、II 5:1），不可靠，违反时一律报 warning；
+      零件序号要求纯数字且被圆圈住、或写在水平基准线上并连着斜指引线（可靠，报 error），只靠近斜线端点时报 warning，
+      没有指引特征的纯数字按正文字母数字处理。view_label 的"大一号"未找到标准或教材原文（verified: false，按协调方裁决的通行做法）；
+      GB/T 4458.6-2002 原文只规定剖视名称用大写拉丁字母"X-X"标在剖视图上方，未规定字高（已查 S17）
+    next_step: 按类别改字高（A3：尺寸数字 3.5；视图名 3.5 或 5；序号 5 或 7；正文汉字 ≥5）
+
+  - id: assembly.item_numbers
+    title: 装配图零件序号
+    standard: GB/T 4458.2-2003
+    clause: "3.1~3.5、4.1~4.5"
+    requirement: >-
+      所有零部件都编序号，与明细栏一致；在水平基准线（细实线）上或圆（细实线）内注写序号，序号字号比尺寸数字大一号（4.1.1）
+      或大一号或两号（4.1.2、4.1.3 在指引线非零件端附近注写）；指引线从可见轮廓内引出、末端画圆点，涂黑或很薄时可改画箭头；
+      指引线不相交，穿过剖面区域时不与剖面线平行，可折一次；序号按水平或竖直方向顺次排列整齐
+    value: {size_steps_over_dimension: [1, 2], leader_end: dot}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S30]
+    note: 序号字高已由 text.heights_by_sheet 的 item_number 类别自动检查；其余（编排、指引线画法）需人工审图
+
+  - id: text.spacing
+    title: 字体最小间距（CAD）
+    standard: GB/T 14665-2012
+    clause: "5.6 表4"
+    requirement: 汉字字距 1.5、行距 2、与基准线间距 1；字母数字字符 0.5、词距 1.5、行距 1、与基准线间距 1；混用按汉字
+    value: {cjk: {char: 1.5, line: 2, baseline: 1}, latin: {char: 0.5, word: 1.5, line: 1, baseline: 1}}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01]
+
+  - id: text.style_misc
+    title: 字体其他要求
+    standard: GB/T 14691-1993 / GB/T 14665-2012
+    clause: "14691 3.4；14665 5.2/5.4/5.5"
+    requirement: 斜体字头向右倾斜 75°；汉字用正体简化字；小数点占一字位位于中间靠下；标点占一字位
+    value: {italic_angle: 75}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S06, S01]
+
+  # ---------------- 图线 GB/T 4457.4-2002 / GB/T 17450-1998 / GB/T 14665-2012 ----------------
+  - id: lines.weights.series
+    title: 线宽系列
+    standard: GB/T 17450-1998 / GB/T 4457.4-2002
+    clause: "17450 4.2（公比 1:√2）；4457.4 表2"
+    requirement: 线宽只能取 0.13、0.18、0.25、0.35、0.5、0.7、1、1.4、2
+    value: [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0]
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S10, S09]
+    next_step: 把线宽改成系列值
+
+  - id: lines.weights.count
+    title: 粗细两种线宽
+    standard: GB/T 4457.4-2002
+    clause: "4.1"
+    requirement: 机械图样采用粗细两种线宽
+    value: 2
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S09]
+    next_step: 全图只保留粗、细两种线宽（图框、剖切符号用粗线宽，剖面线、尺寸线、文字用细线宽）
+
+  - id: lines.weights.ratio
+    title: 粗细线宽比
+    standard: GB/T 4457.4-2002
+    clause: "4.1"
+    requirement: 粗线与细线宽度之比为 2:1
+    value: 2.0
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S09]
+    next_step: 按线型组别选粗/细，如 0.5/0.25 或 0.7/0.35（优先组）
+
+  - id: lines.groups
+    title: 线型组别
+    standard: GB/T 4457.4-2002 / GB/T 14665-2012
+    clause: "4457.4 表2；14665 4.1 表1"
+    requirement: 粗/细线宽成组选用，0.5 与 0.7 组优先；CAD 分 5 组
+    value:
+      gb4457_4: [[0.25, 0.13], [0.35, 0.18], [0.5, 0.25], [0.7, 0.35], [1.0, 0.5], [1.4, 0.7], [2.0, 1.0]]
+      preferred: [[0.5, 0.25], [0.7, 0.35]]
+      cad_groups_14665: {"1": [2.0, 1.0], "2": [1.4, 0.7], "3": [1.0, 0.5], "4": [0.7, 0.35], "5": [0.5, 0.25]}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S09, S01]
+    note: GB/T 14665-2012 没有"哪种图幅用哪一组线宽"的规定（已查原文）
+
+  - id: lines.types
+    title: 图线类型及用途
+    standard: GB/T 4457.4-2002
+    clause: "表1"
+    requirement: 各图线按用途选用
+    value:
+      细实线: 尺寸线、尺寸界线、剖面线、指引线、过渡线等
+      波浪线: 断裂处边界线；视图与剖视图分界线（与双折线一张图一般只用一种）
+      双折线: 断裂处边界线；视图与剖视图分界线
+      粗实线: 可见棱边线、可见轮廓线、螺纹牙顶线、剖切符号用线等
+      细虚线: 不可见棱边线、不可见轮廓线
+      粗虚线: 允许表面处理的表示线
+      细点画线: 轴线、对称中心线、分度圆（线）、孔系分布的中心线、剖切线
+      粗点画线: 限定范围表示线
+      细双点画线: 相邻辅助零件轮廓线、可动零件极限位置轮廓线、轨迹线、中断线等
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S09]
+
+  - id: lines.element_lengths
+    title: 线素长度
+    standard: GB/T 17450-1998 / GB/T 4457.4-2002
+    clause: "17450 表3（教材转引）"
+    requirement: 点 ≤0.5d，短间隔 3d，画 12d，长画 24d（d 为粗线宽度）；短画 6d 待核
+    value: {dot_max: 0.5, gap: 3, dash: 12, long_dash: 24, short_dash: 6}
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S12]
+    note: 点/短间隔/画/长画已由 S12 核对；"短画 6d"未找到确证
+
+  - id: lines.priority
+    title: 图线重合优先顺序
+    standard: GB/T 14665-2012
+    clause: "4.3"
+    requirement: 粗实线 → 细虚线 → 剖切线 → 轴线和对称中心线 → 细双点画线 → 尺寸界线和分界线
+    value: [粗实线, 细虚线, 剖切线, 轴线和对称中心线, 细双点画线, 尺寸界线和分界线]
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01]
+
+  # ---------------- CAD 图层 GB/T 14665-2012 ----------------
+  - id: layers.table
+    title: CAD 图层分层标识与颜色
+    standard: GB/T 14665-2012
+    clause: "第8章 表6（分层标识）；4.5 表2（屏幕颜色）"
+    requirement: 各种线型按表6 分层；屏幕颜色按表2，相同类型图线用同样颜色
+    value:
+      # color: 表2 原文颜色；aci: 对应 AutoCAD 索引色（S29 工程约定，棕/粉红无对应标准色则为 null 不查）
+      # weight: thick/thin；linetypes: 可接受的 DXF 线型名（工程约定）；aliases: 常见中文层名（工程约定）
+      - {id: "01", name: 粗实线, color: 白色, aci: 7, weight: thick, linetypes: [CONTINUOUS], aliases: [粗实线, 轮廓线, 可见轮廓线, 图框, 剖切符号]}
+      - {id: "02", name: 细实线, color: 绿色, aci: 3, weight: thin, linetypes: [CONTINUOUS], aliases: [细实线, 波浪线, 双折线]}
+      - {id: "03", name: 粗虚线, color: 白色, aci: 7, weight: thick, linetypes: [DASHED, HIDDEN, ACAD_ISO02W100]}
+      - {id: "04", name: 细虚线, color: 黄色, aci: 2, weight: thin, linetypes: [DASHED, HIDDEN, ACAD_ISO02W100], aliases: [细虚线, 虚线, 不可见轮廓线]}
+      - {id: "05", name: 细点画线, color: 红色, aci: 1, weight: thin, linetypes: [CENTER, DASHDOT, ACAD_ISO04W100, ACAD_ISO10W100], aliases: [细点画线, 点画线, 中心线, 轴线]}
+      - {id: "06", name: 粗点画线, color: 棕色, aci: null, weight: thick, linetypes: [CENTER, DASHDOT, ACAD_ISO04W100, ACAD_ISO10W100], aliases: [粗点画线]}
+      - {id: "07", name: 细双点画线, color: 粉红色, aci: null, weight: thin, linetypes: [PHANTOM, DIVIDE, ACAD_ISO05W100, ACAD_ISO12W100], aliases: [细双点画线, 双点画线, 假想线]}
+      - {id: "08", name: 尺寸线、投影连线、尺寸终端与符号细实线、尺寸和公差, color: 绿色, aci: 3, weight: thin, linetypes: [CONTINUOUS], aliases: [尺寸线, 尺寸, 标注, 尺寸和公差]}
+      - {id: "09", name: 参考圆（包括引出线及其终端）, color: 绿色, aci: 3, weight: thin, linetypes: [CONTINUOUS], aliases: [参考圆, 引出线]}
+      - {id: "10", name: 剖面符号, color: 绿色, aci: 3, weight: thin, linetypes: [CONTINUOUS], aliases: [剖面符号, 剖面线]}
+      - {id: "11", name: 文本（细实线）, color: 绿色, aci: 3, weight: thin, linetypes: [CONTINUOUS], aliases: [文本, 文字, 文本细实线]}
+      - {id: "12", name: 文本（粗实线）, color: 白色, aci: 7, weight: thick, linetypes: [CONTINUOUS], aliases: [文本粗实线]}
+      - {id: "13", name: 用户选用, color: null, aci: null, weight: null, linetypes: []}
+      - {id: "14", name: 用户选用, color: null, aci: null, weight: null, linetypes: []}
+      - {id: "15", name: 用户选用, color: null, aci: null, weight: null, linetypes: []}
+    exempt: ["0", Defpoints]
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01, S04, S29]
+    note: >-
+      表6 只有 01~15 层（13~15 用户选用），没有颜色列；颜色按线型在表2 规定（粗实线白、细实线/波浪线/双折线绿、细虚线黄、
+      粗虚线白、细点画线红、粗点画线棕、细双点画线粉红）。08~11 层颜色按"细实线→绿色"推导（basis derived），12 层按粗实线→白色推导。
+      别名（aliases）、DXF 线型名、ACI 色号都是工程约定，不是标准原文。"01 层含剖切线"是 GB/T 18229-2000 的写法，2012 版没有。
+
+  - id: layers.known
+    title: 图层应在分层表里
+    standard: GB/T 14665-2012
+    clause: "第8章 表6"
+    requirement: 使用的图层应能对应到表6 的分层标识（层名以标识号开头，或用表中的线型名称）
+    value: {table: layers.table}
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S01]
+    next_step: 把该图层的内容并入表6 对应的层（如"提示"文字并入 11 文本层），或用 13~15 用户选用层并在层名写明
+
+  - id: layers.id
+    title: 层名带分层标识号
+    standard: GB/T 14665-2012
+    clause: "第8章 表6"
+    requirement: 层名宜带表6 的标识号（如 01粗实线、05细点画线），便于交换
+    value: {pattern: "^(\\d{2})"}
+    check: auto
+    severity: warning
+    basis: derived
+    verified: true
+    sources: [S01]
+    note: 表6 原文"可参照"，层名格式（标识号+名称）是推导出的做法，故为 warning
+    next_step: 层名前加标识号，如"粗实线"改"01粗实线"、"中心线"改"05细点画线"
+
+  - id: layers.color
+    title: 图层颜色
+    standard: GB/T 14665-2012
+    clause: "4.5 表2"
+    requirement: 图层颜色按线型取表2 的屏幕颜色
+    value: {table: layers.table}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S01, S29]
+    next_step: 图层颜色改为表2 的颜色（粗实线白 7、细实线/尺寸/剖面线/文字 绿 3、细虚线黄 2、细点画线红 1）
+
+  - id: layers.linetype
+    title: 图层线型
+    standard: GB/T 14665-2012 / GB/T 4457.4-2002
+    clause: "14665 表6；4457.4 表1"
+    requirement: 图层线型与分层标识的线型一致
+    value: {table: layers.table}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S01, S09]
+    next_step: 图层线型改为对应线型（虚线层 DASHED/HIDDEN、点画线层 CENTER、双点画线层 PHANTOM、其余 CONTINUOUS）
+
+  # ---------------- 比例 GB/T 14690-1993 ----------------
+  - id: scale.series
+    title: 比例系列
+    standard: GB/T 14690-1993
+    clause: "表1、表2"
+    requirement: 比例取原值 1:1，或第一系列放大 n×10^k:1（n=1,2,5）/缩小 1:n×10^k（n=1,2,5）；必要时用第二系列（放大 2.5、4；缩小 1.5、2.5、3、4、6）
+    value:
+      enlarge: {first: [1, 2, 5], second: [2.5, 4]}
+      reduce: {first: [1, 2, 5], second: [1.5, 2.5, 3, 4, 6]}
+    labels: [比例]
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S13]
+    note: >-
+      第二系列比例报 info（允许但非优先）；labels 是标题栏里比例栏的标签文字。比例值可与标签同一条文字，
+      或在右边同行相邻格、或在正下方相邻格（GB/T 10609.1 图A.1 标签在上格、值在下格）
+    next_step: 换成系列内的比例，优先 1:1、1:2、1:5、2:1、5:1 等
+
+  # ---------------- 尺寸注法 GB/T 4458.4-2003 ----------------
+  - id: dimension.angle_text
+    title: 角度数字水平书写
+    standard: GB/T 4458.4-2003
+    clause: "表1 角度"
+    requirement: 角度的数字一律水平书写，一般注在尺寸线中断处，必要时注在尺寸线上方、外面或引出标注
+    value: {text_rotation: 0, dim_vars: {dimtih: 1, dimtoh: 1}}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S15]
+    next_step: 角度标注设 dimtih=1、dimtoh=1 并重生成；已分解的 "°" 文字旋转角改为 0
+
+  - id: dimension.arrow
+    title: 尺寸线终端箭头
+    standard: GB/T 4458.4-2003
+    clause: "4.1 尺寸线终端"
+    requirement: 箭头宽 d、长不小于 6d（d 为粗实线线宽）
+    value: {min_length_factor: 6, width_factor: 1}
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S13]
+    next_step: 加大 dimasz，使箭头长 ≥ 6×粗线宽（粗线 0.5 时 ≥3）
+
+  - id: dimension.text_direction
+    title: 线性尺寸数字方向
+    standard: GB/T 4458.4-2003
+    clause: "4.2"
+    requirement: 线性尺寸数字一般注在尺寸线上方或左方，也可注在中断处；尽量避免在图示 30° 范围内标注
+    value: {avoid_sector_deg: 30}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S15]
+
+  - id: dimension.extension_line
+    title: 尺寸界线
+    standard: GB/T 4458.4-2003
+    clause: "4.1.1~4.1.5"
+    requirement: 尺寸界线用细实线，超出尺寸线终端约 2；标注角度的尺寸界线沿径向引出
+    value: {beyond: 2}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S14, S15, S13]
+    note: 找到的出处都是"约 2mm"，"2~3mm"未找到确证
+
+  - id: dimension.symbols
+    title: 尺寸符号
+    standard: GB/T 4458.4-2003 / GB/T 16675.2-2012
+    clause: "4458.4 符号表；16675.2 4.2"
+    requirement: 45° 倒角用 C、均布用 EQS 等；符号线宽为字高的 1/10
+    value: {chamfer: C, equally_spaced: EQS, symbol_stroke_factor: 0.1}
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S13, S20]
+    note: 符号表来自教材转引 GB/T 4458.4；GB/T 16675.2-2012 只见到 4.2.1 条例子"全部倒角C1.6"，EQS/C 具体条文未核
+
+  # ---------------- 视图、剖视、剖面 ----------------
+  - id: views.labels
+    title: 视图标注
+    standard: GB/T 4458.1-2002（基本表示法见 GB/T 17451）
+    clause: "向视图"
+    requirement: 向视图上方标注"X"（大写拉丁字母），在相应视图附近用箭头指明投射方向并注相同字母；按投影关系配置的基本视图不标注
+    value: {letter_case: upper}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S16]
+
+  - id: sections.labels
+    title: 剖视图标注
+    standard: GB/T 4458.6-2002
+    clause: "6.1~6.3"
+    requirement: 剖视图上方标"X-X"，视图上用剖切符号表示剖切位置、箭头表示投射方向并注相同字母；剖切符号为粗短画（线宽 1~1.5b，长约 5~10）
+    value: {cut_mark_width_factor: [1, 1.5], cut_mark_length: [5, 10]}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S17, S18]
+    note: 标注规则为原文（S17）；5~10 长度出自教材（S18）；"字母一律水平书写"未找到确证
+
+  - id: hatch.metal
+    title: 剖面符号（金属）
+    standard: GB/T 4457.5-2013
+    clause: "金属材料剖面符号"
+    requirement: 金属材料剖面线为细实线，间隔相等、方向相同，与主要轮廓或剖面区域对称线成 45°；同一零件各剖视中一致；相邻涂黑剖面区域间留缝不小于 0.7
+    value: {angle: 45, line: thin, black_gap_min: 0.7, line_angles: [45, 135], dxf_patterns: {ANSI31: 45}}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S19, S18]
+
+  - id: hatch.nonmetal
+    title: 剖面符号（非金属）
+    standard: GB/T 4457.5-2013（教材依据 GB/T 4457.5-1984 表）
+    clause: "剖面符号表 非金属材料（已有规定剖面符号者除外）"
+    requirement: 非金属材料（已有规定剖面符号者除外，如型砂、砂轮、陶瓷刀片、玻璃、木材等）剖面符号为与水平成 45° 的双向交叉细实线（网格）
+    value: {line: thin, crossed: true, line_angles: [45, 135], dxf_patterns: {ANSI37: 45}}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S18, S19]
+    note: 图例出自教材表6-1（S18，引 GB/T 4457.5-1984），2013 版原文图例未核；DXF 图案名 ANSI37（45° 交叉线）是工程约定
+
+  - id: hatch.material
+    title: 剖面线与材料类别一致
+    standard: GB/T 4457.5-2013
+    clause: "剖面符号表"
+    requirement: HATCH 的图案、倾角应与该剖面区域标注的材料类别对应的剖面符号一致（金属见 hatch.metal，非金属见 hatch.nonmetal）
+    value:
+      categories: {metal: hatch.metal, nonmetal: hatch.nonmetal}
+      xdata_appid: CADKIT
+      xdata_key: material
+      layer_keywords: {nonmetal: [非金属, 塑料, 塑胶, 橡胶, 尼龙, nonmetal, plastic], metal: [金属, 钢, 铝, 铜, 铁, metal, steel]}
+    check: auto
+    severity: warning
+    basis: convention
+    verified: true
+    sources: [S18, S19]
+    note: >-
+      材料类别只从 HATCH 的 XDATA（应用名 CADKIT，字符串 "material=metal|nonmetal"）或图层名关键词识别；
+      两者都没有的剖面线不查（DXF 本身不带材料），在 coverage 里列出数量。倾角按水平基准判断，主要轮廓倾斜时需人工确认。
+      涂黑（SOLID）不按图案判断
+    next_step: 按材料类别改剖面线图案（金属 ANSI31 45°，非金属 ANSI37 交叉网格），或修正 XDATA/图层上的材料类别
+
+  - id: hatch.areas
+    title: 剖面区域表示法
+    standard: GB/T 17453-2005
+    clause: "全文"
+    requirement: 剖面区域的表示（剖面线、涂黑、大面积局部画剖面线等）按 GB/T 17453
+    value: null
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: []
+    note: 只拿到标准元数据，正文未核
+
+  - id: dimension.simplified
+    title: 简化注法
+    standard: GB/T 16675.2-2012
+    clause: "4.2"
+    requirement: 在不引起误解时可用简化注法（如"全部倒角 C1.6"、相同要素注一次加数量、EQS）
+    value: null
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S20]
+    note: 只见到预览到 4.2.1，具体条文未核
+
+  # ---------------- 公差与表面结构（tolerance.general_linear 仍 planned；其余 auto，只查带 CADKIT XDATA 的标注） ----------------
+  - id: tolerance.general_linear
+    title: 线性尺寸一般公差
+    standard: GB/T 1804-2000
+    clause: "表1"
+    requirement: 未注公差的线性尺寸按 f/m/c/v 等级取极限偏差，在技术要求中注明如"GB/T 1804-m"
+    value:
+      ranges: [[0.5, 3], [3, 6], [6, 30], [30, 120], [120, 400], [400, 1000], [1000, 2000], [2000, 4000]]
+      f: [0.05, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, null]
+      m: [0.1, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2]
+      c: [0.2, 0.3, 0.5, 0.8, 1.2, 2, 3, 4]
+      v: [null, 0.5, 1, 1.5, 2.5, 4, 6, 8]
+    check: planned
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S21]
+    note: 数值只有第三方工具页一处出处，标准原表未见；等级 f/m/c/v 由英文预览确认
+
+  - id: tolerance.notation
+    title: 尺寸公差注法
+    standard: GB/T 4458.5-2003
+    clause: "4.1.1、4.1.2、4.1.6"
+    requirement: 公差带代号注在基本尺寸右边；上偏差注右上、下偏差与基本尺寸同一底线，偏差数字比基本尺寸小一号；对称偏差用 ± 且数字同高
+    value: {deviation_size_step: -1, symmetric_same_height: true}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S22]
+
+  - id: tolerance.fit_codes
+    title: 公差带代号
+    standard: GB/T 1800.1-2020
+    clause: "代号规则"
+    requirement: 公差带代号由基本偏差字母与标准公差等级数字组成（如 H7、h7）；"代号字高与基本尺寸同号"未找到出处
+    value: null
+    check: auto
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S27]
+
+  - id: gdt.frame
+    title: 几何公差框格
+    standard: GB/T 1182-2018
+    clause: "8.2.1"
+    requirement: 公差要求注在划分成两格或三格的矩形框格内，第三部分基准可含一至三格；框格细实线，格高为尺寸数字高度的 2 倍，框内字符与尺寸数字等高
+    value: {parts: [2, 3], datum_cells: [1, 3], height_factor: 2, text_height_factor: 1, line: thin}
+    check: auto
+    severity: error
+    basis: standard
+    verified: false
+    sources: [S23, S24]
+    note: 分格规则为原文（S23）；"格高=2h、字高=h"只见课件（S24），2018 版正文无按 h 的比例表
+
+  - id: gdt.datum
+    title: 基准符号
+    standard: GB/T 1182-2018（基准标注规则见 GB/T 17851）
+    clause: "教学口径"
+    requirement: 基准字母大写注在基准方格内，细实线连到涂黑或空白的基准三角形；基准方格与框格等高
+    value: {triangle: [filled, blank], box_height_factor: 2}
+    check: auto
+    severity: error
+    basis: standard
+    verified: false
+    sources: [S24, S23]
+
+  - id: surface.symbol
+    title: 表面结构图形符号比例
+    standard: GB/T 131-2006
+    clause: "附录A（规范性，按 ISO 81714-1）"
+    requirement: 符号尺寸随数字字母高度 h：线宽 d'=d=h/10，H1=1.4h，H2(最小)=3h
+    value:
+      h:  [2.5, 3.5, 5, 7, 10, 14, 20]
+      d:  [0.25, 0.35, 0.5, 0.7, 1, 1.4, 2]
+      H1: [3.5, 5, 7, 10, 14, 20, 28]
+      H2_min: [7.5, 10.5, 15, 21, 30, 42, 60]
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S24, S25]
+    note: 原表未见；课件（S24）与中南大学出版社资料（S25）一致，课件中 h=2.5 时 H2 印作 7 为笔误，S25 明确为 7.5
+
+  # ---------------- 版面（工程约定） ----------------
+  - id: layout.text_inside_frame
+    title: 文字在图框内
+    standard: GB/T 14689-2008（图框界定绘图区，工程约定）
+    clause: "4.1"
+    requirement: 除分区编号外，图样上的文字应在图框线以内
+    value: {allow_zone_labels: true}
+    check: auto
+    severity: error
+    basis: convention
+    verified: false
+    sources: [S06]
+    note: 标准原文"图形只能画在图框内"的句子未逐字核对，作为工程约定使用
+    next_step: 把文字移到图框线以内
+
+  - id: layout.text_clear_of_lines
+    title: 文字不压标题栏线
+    standard: 工程约定（参照 GB/T 4458.4 尺寸数字不可被图线通过）
+    clause: "-"
+    requirement: 标题栏、明细栏里的文字不得压在格线上
+    value: {scope: title_block}
+    check: auto
+    severity: warning
+    basis: convention
+    verified: false
+    sources: []
+    next_step: 缩小字高或移动文字，让文字完整落在格子里

@@ -1,0 +1,379 @@
+# 3D 打印（增材制造）设计规则包（数据，不写死在代码里）。格式说明见同目录 README.md。
+# 键名与具体厂商无关（wall.* / overhang.* / hole.* / pin.* / feature.* / clearance.* / bridge.* / build.* …），
+# 数值随工艺变化的规则用 by: process（键 fdm / sla），随机型变化的用 by: printer。
+# 本包全部是厂商设计指南 / 官网规格的经验值（basis: practice），不是国家或国际标准条文。
+# 厂商之间数值不一致时取保守值，各家数值与出处写在 note 里；凡来源之间有冲突的条目一律 verified: false，待人核对。
+
+pack:
+  id: additive-print
+  title: 3D 打印（FDM / SLA）可制造性设计规则包
+  kind: printing
+  version: 0.1.0
+  updated: "2026-12-12"
+  units: {length: mm, angle: deg}
+  note: >-
+    覆盖桌面 FDM（熔融沉积）与 SLA/MSLA（光固化树脂）两种工艺的壁厚、悬垂角、孔径、销径、细节、装配间隙、桥接、
+    常见机型打印尺寸，以及排水孔、层高、文字、螺纹嵌件、尺寸精度、各向异性等人工判断项。数值来自 Hubs（Protolabs Network）、
+    Protolabs、Formlabs、Xometry、Prusa、Stratasys Direct 设计指南及各厂商官网规格页（2026-12-12 打开核对）。
+    悬垂角统一口径：面与竖直方向的夹角（0° 为竖直壁，90° 为朝下的水平面）。check: auto 由检查器自动查；manual 需人工判断；planned 先收数值。
+
+# 检查容差：工程约定，不是厂商数值。检查器所有比较都用这里的容差。
+tolerances:
+  length: {value: 0.01, unit: mm, note: 壁厚、孔径、销径、间隙、打印尺寸与限值比较时的容差（抵消 CAD 浮点和网格离散误差，远小于任何打印工艺的精度）}
+  angle:  {value: 0.05, unit: deg, note: 悬垂角与限值比较时的容差（抵消网格法向计算的浮点误差）}
+
+sources:
+  S01: {title: "Hubs (Protolabs Network)：How to design parts for FDM 3D printing（悬垂、桥接、销、竖直孔、各向异性）", url: "https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/", accessed: "2026-12-12", reliability: vendor_guide}
+  S02: {title: "Hubs (Protolabs Network)：Key design considerations for 3D printing（悬垂约 45°、最小壁厚）", url: "https://www.hubs.com/knowledge-base/key-design-considerations-3d-printing/", accessed: "2026-12-12", reliability: vendor_guide}
+  S03: {title: "Hubs (Protolabs Network)：How to design parts for SLA 3D printing（设计规格表、桥接、排水孔、运动件间隙）", url: "https://www.hubs.com/knowledge-base/how-design-parts-sla-3d-printing/", accessed: "2026-12-12", reliability: vendor_guide}
+  S04: {title: "Hubs (Protolabs Network)：DFM tips for 3D printed parts with thin walls（Minimum wall thickness by 3D printing process 表）", url: "https://www.hubs.com/knowledge-base/dfm-tips-for-3d-printed-parts-with-thin-walls/", accessed: "2026-12-12", reliability: vendor_guide}
+  S05: {title: "Hubs (Protolabs Network)：How to design interlocking joints for 3D printed parts（Interlocking parts tolerances 表）", url: "https://www.hubs.com/knowledge-base/how-design-interlocking-joints-fastening-3d-printed-parts/", accessed: "2026-12-12", reliability: vendor_guide}
+  S06: {title: "Formlabs：Form 4 设计指南（Grey Resin、50 µm 层厚下的设计规格）", url: "https://formlabs.com/blog/design-guide-form4", accessed: "2026-12-12", reliability: vendor_guide}
+  S07: {title: "Protolabs：Fused Deposition Modeling 服务页 Design Guidelines", url: "https://www.protolabs.com/services/3d-printing/fused-deposition-modeling/", accessed: "2026-12-12", reliability: vendor_guide}
+  S08: {title: "Protolabs：Stereolithography 服务页 Design Guidelines（Standard SLA 与 Formlabs SLA 两组数值）", url: "https://www.protolabs.com/services/3d-printing/stereolithography/", accessed: "2026-12-12", reliability: vendor_guide}
+  S09: {title: "Xometry：Fused Deposition Modeling (FDM) Mini-Guide", url: "https://www.xometry.com/resources/3d-printing/mini-guide-fdm-3d-printing/", accessed: "2026-12-12", reliability: vendor_guide}
+  S10: {title: "Prusa 知识库：Modeling with 3D printing in mind", url: "https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135", accessed: "2026-12-12", reliability: vendor_guide}
+  S11: {title: "Stratasys Direct：FDM Design Guide（DG_SDM_FDM_0725，PDF）", url: "https://www.stratasys.com/siteassets/sdm/content---website-storage/design-guides/dg_sdm_fdm_0725a.pdf", accessed: "2026-12-12", reliability: vendor_guide}
+  S12: {title: "Protolabs：Threading and Inserts for 3D Printing（2024-10-29）", url: "https://www.protolabs.com/resources/blog/threading-and-inserts-for-3d-printing/", accessed: "2026-12-12", reliability: vendor_guide}
+  S13: {title: "苏黎世大学 Additive Manufacturing Facility：Design Guideline FDM（单页 PDF）", url: "https://www.amf.uzh.ch/dam/jcr:fd1ee024-1a98-488b-89ec-ffd85befa786/Design-Guideline-FDM.pdf", accessed: "2026-12-12", reliability: teaching}
+  S14: {title: "Bambu Lab 官网：Compare all 3D printers（选 X1C、A1 mini 查看 Build Volume）", url: "https://bambulab.com/en/compare", accessed: "2026-12-12", reliability: vendor_doc}
+  S15: {title: "Prusa 官方博客：Original Prusa MK4 发布文（规格表 250×210×220 mm）", url: "https://blog.prusa3d.com/announcing-original-prusa-mk4_76585/", accessed: "2026-12-12", reliability: vendor_doc}
+  S16: {title: "Prusa 官网：Original Prusa MK4S 3D Printer 产品页", url: "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-5/", accessed: "2026-12-12", reliability: vendor_doc}
+  S17: {title: "Creality 官网支持页：Ender-3 V3 SE Parameters", url: "https://www.creality.com/support/creality-ender-3-v3-se", accessed: "2026-12-12", reliability: vendor_doc}
+  S18: {title: "Formlabs 官网：Stereolithography 3D Printers Tech Specs（Form 4）", url: "https://formlabs.com/3d-printers/resin/tech-specs/", accessed: "2026-12-12", reliability: vendor_doc}
+  S19: {title: "ELEGOO 官网：Saturn 4 12K Resin 3D Printer 产品页（规格 Build Volume）", url: "https://www.elegoo.com/collections/3d-printing/products/saturn-4-12k-10inch-monochrome-lcd-resin-3d-printer", accessed: "2026-12-12", reliability: vendor_doc}
+
+rules:
+  # ---------------- 壁厚 ----------------
+  - id: wall.min
+    title: 最小壁厚
+    standard: 厂商设计指南（Hubs / Protolabs / Formlabs / Xometry / 苏黎世大学 AMF）
+    clause: "S04 Minimum wall thickness by 3D printing process 表；S03 设计规格表；S07/S08 Design Guidelines；S06 Minimum supported/unsupported wall thickness；S13 Supported/Unsupported Walls"
+    requirement: 零件任意处壁厚不小于该工艺的最小壁厚（按无支撑壁取值，即只与零件一侧相连的薄壁也能打）
+    by: process
+    value: {fdm: 1.0, sla: 1.0}
+    check: auto
+    severity: error
+    basis: practice
+    verified: false
+    sources: [S04, S03, S06, S07, S08, S09, S10, S13]
+    note: >-
+      来源之间数值不一致，按"无支撑壁"取各家最大值作保守值。
+      FDM：Hubs 表 supported/free 0.8/0.8（S04）；Protolabs 最小 0.8（S07）；苏黎世大学 AMF supported/unsupported 均 1.0（S13，高校指南）；
+      Xometry 建议承力壁至少 1.2~1.5（S09，是"推荐值"不是下限）；Prusa 说明 0.4 喷嘴 1 圈约 0.45、2 圈约 0.9，壁薄于一圈打不出（S10）。取 1.0。
+      SLA：Hubs 表 supported/free 0.5/1.0（S04）；Hubs SLA 文章表 supported 0.4、unsupported 0.6（S03）；
+      Protolabs 代打的 Formlabs SLA 最小 0.5、工业 SLA Normal 分辨率 0.254（S08）；Formlabs Form 4 supported/unsupported 均 0.2（S06，Grey Resin 50 µm）。取 1.0。
+      若确定用 Formlabs Form 4 自打，可按 S06 放宽到 0.2；FDM 按 S04/S07 的 0.8 也常见。
+    next_step: 把薄于限值的壁加厚到 FDM ≥1.0 mm、SLA ≥1.0 mm；做不厚的悬臂薄片改成两端都与主体相连（有支撑壁）或加筋
+
+  # ---------------- 悬垂 ----------------
+  - id: overhang.max_angle
+    title: 不加支撑可打的最大悬垂角（面与竖直方向夹角）
+    standard: 厂商设计指南（Hubs / Prusa / Formlabs）
+    clause: "S01 Overhangs；S02 support 段与 FAQ；S10 Overhangs；S03 设计规格表 Overhangs；S06 Minimum unsupported overhang angle"
+    requirement: 朝下的面与竖直方向的夹角不超过限值，否则需要加支撑或改摆放方向
+    by: process
+    value: {fdm: 45, sla: 45}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S01, S02, S10, S03, S06]
+    note: >-
+      口径：面与竖直方向的夹角（竖直壁 0°，朝下水平面 90°），超过限值即需支撑。
+      FDM：Hubs "up to 45° without compromising quality, above 45° support is required"（S01），并说明 45° 时新层有 50% 搭在下层上，
+      即按竖直方向量；S02 说 FDM 和 SLA 都"约 45°"；Prusa 说可干净打出 45~60°，MK4S/CORE One 等可到 75°，0.25 喷嘴可能小于 45°（S10，未写量角基准）。取 45。
+      SLA：S02 约 45°；Hubs SLA 表"at least 19° from level"即与水平面≥19°，换算为与竖直方向 ≤71°（S03）；
+      Formlabs Form 4"10° from level"，换算为 ≤80°（S06）。来源冲突，取保守 45。SLA 实际几乎总是整体加支撑，Form 4 自打可按 80 放宽。
+    next_step: 把超限的朝下斜面改到 45° 以内（加倒角代替水平悬臂），或旋转摆放方向，或在切片时对该区域加支撑
+
+  # ---------------- 孔 ----------------
+  - id: hole.diameter.min
+    title: 最小孔径
+    standard: 厂商设计指南（Protolabs / Xometry / Formlabs / Hubs）
+    clause: "S07 Minimum hole diameter；S09 Holes；S13 Holes；S06 Minimum hole diameter；S03 设计规格表 Holes 与正文；S08 Minimum hole size"
+    requirement: 打印出的孔径不小于该工艺最小孔径，否则孔会被封死或变形
+    by: process
+    value: {fdm: {mm: 2.0}, sla: {mm: 0.8}}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S07, S09, S13, S06, S03, S08]
+    note: >-
+      FDM：Protolabs 最小孔径 2.0（S07）；苏黎世大学 AMF 2.0，且强调取决于孔长和周围壁厚（S13）；Xometry 建议 >1 mm 才能保持圆形（S09）。取 2.0。
+      另 Hubs 提示 FDM 竖直孔通常偏小，关键孔应打小后钻到尺寸（S01，见 hole.vertical.undersize）。
+      SLA：Formlabs Form 4 0.5（S06）；Hubs SLA 表 0.5，但正文说 x/y/z 小于 0.8 的孔可能封死（S03）；Protolabs 代打 Formlabs SLA 0.8、
+      工业 SLA Normal/High/Micro 为 0.635/0.508/0.381（S08）。来源冲突，取 0.8。
+    next_step: 把小孔放大到 FDM ≥2.0 mm、SLA ≥0.8 mm；需要更小的精孔就先打底孔再钻/铰
+
+  # ---------------- 销 / 柱 ----------------
+  - id: pin.diameter.min
+    title: 最小销 / 柱直径
+    standard: 厂商设计指南（Stratasys Direct / Protolabs / Hubs / Formlabs / 苏黎世大学 AMF）
+    clause: "S13 Pin Diameter；S11 3.4 Threads（columns/posts）；S07 Minimum feature size；S01 Vertical pins；S06 Minimum vertical wire diameter"
+    requirement: 竖直凸起的销、柱直径不小于该工艺最小值，否则易断或打不出
+    by: process
+    value: {fdm: {mm: 3.0}, sla: {mm: 0.6}}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S13, S11, S07, S01, S06, S08]
+    note: >-
+      FDM：苏黎世大学 AMF 最小销径 3.0（S13，高校指南）；Stratasys Direct 建议避免小于 0.08"（约 2.03 mm）的柱/杆（S11）；
+      Protolabs 最小特征 2.0（S07）；Hubs 说小于 5 mm 的销只有外圈无填充、强度弱，应在根部加小圆角（S01，不是下限）。
+      厂商只有 2.0 左右，取高校指南的 3.0 作保守值。
+      SLA：Formlabs Form 4 竖直细丝最小直径与高度有关——高 7 mm 时 0.3、高 30 mm 时 0.6（S06）；Protolabs 代打 Formlabs SLA 最小特征 0.2（S08）。
+      取 0.6（按 30 mm 高的保守值）；矮销可按 S06 放宽到 0.3。
+    next_step: 把细销加粗到 FDM ≥3 mm、SLA ≥0.6 mm；FDM 小于 5 mm 的销在根部加小圆角，或改用金属销/螺钉
+
+  # ---------------- 细节 ----------------
+  - id: feature.min
+    title: 最小凸起 / 凹陷细节尺寸
+    standard: 厂商设计指南（Xometry / Formlabs / Hubs / 苏黎世大学 AMF）
+    clause: "S09 Text；S13 Embossed & Engraved Details；S06 Minimum embossed/engraved detail；S03 设计规格表 Embossed/Engraved details"
+    requirement: 凸起细节（浮雕字、凸点）和凹陷细节（刻字、凹槽）的宽度/高度/深度不小于限值，否则会糊掉或与表面融合
+    by: process
+    value:
+      fdm: {embossed: 1.0, engraved: null}
+      sla: {embossed: 0.1, engraved: 0.4}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S09, S13, S06, S03]
+    note: >-
+      FDM 凸起：Xometry 凸字厚度（笔画宽）≥1 mm、字高 ≥1 mm，推荐 1.2~1.5 mm 才清楚（S09）；苏黎世大学 AMF 凸起最小 1.0（S13）。取 1.0。
+      FDM 凹陷：这次打开的厂商页都没有给 FDM 刻字/凹槽的最小宽深数值，填 null，待补来源（不要按 null 自动判）。
+      SLA：Formlabs Form 4 凸起 0.1、凹陷 0.15（S06）；Hubs SLA 表凸起高 ≥0.1、凹陷宽 ≥0.4 且深 ≥0.4（S03）。凹陷取保守 0.4。
+    next_step: 把细节放大到限值以上（FDM 凸起 ≥1 mm；SLA 凸起 ≥0.1 mm、刻槽宽深 ≥0.4 mm），文字改用粗体无衬线字体
+
+  # ---------------- 装配间隙 ----------------
+  - id: clearance.assembly
+    title: 配合件之间的最小间隙
+    standard: 厂商设计指南（Hubs / Prusa / Formlabs / Stratasys Direct / 苏黎世大学 AMF）
+    clause: "S05 Interlocking parts tolerances 表；S10 Tolerances；S11 4.2 Mating assemblies；S13 Connecting / Moving Parts；S03 Connections 与正文；S06 Minimum clearance"
+    requirement: 两个配合件（插接、卡扣、一体打印的活动件）之间留出的间隙不小于限值，否则会粘死或装不进
+    by: process
+    value: {fdm: 0.5, sla: 0.5}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S05, S10, S11, S13, S03, S06]
+    note: >-
+      FDM：Hubs 插接件 0.5（S05）；苏黎世大学 AMF 运动/连接件 0.5（S13）；Prusa 活动件"至少 0.3"起步（S10）；
+      Stratasys Direct 按层厚取，0.01" 层厚用 0.01" 间隙（S11，工业机）。取 0.5。
+      SLA：Hubs 插接件 0.2（S05）；Hubs SLA 表装配 0.2、紧配 0.1，正文运动件 0.5（S03）；Formlabs Form 4 最小间隙 0.4，否则可能粘连（S06）。
+      来源冲突，取保守 0.5。各家没有统一说明"间隙"是单边还是总间隙，本包按两配合面之间的距离（单边）比较。
+    next_step: 把配合面之间的间隙加到 FDM ≥0.5 mm、SLA ≥0.5 mm；重要配合先打一个小样试装
+
+  # ---------------- 桥接 ----------------
+  - id: bridge.max_length
+    title: 最大无支撑桥接长度
+    standard: 厂商设计指南（Hubs / Formlabs）
+    clause: "S01 Bridging；S03 Horizontal bridges 正文；S06 Maximum horizontal support span/bridge"
+    requirement: 两端有支撑、中间悬空的水平桥接跨度不超过限值，否则会下垂或需要支撑
+    by: process
+    value: {fdm: 5, sla: 21}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S01, S03, S06]
+    note: >-
+      FDM：Hubs"bridge 超过 5 mm 会出现下垂或支撑痕迹"（S01）。取 5。
+      SLA：Hubs SLA 正文说宽桥应短于 21 mm（S03）；Formlabs Form 4 对 5 mm 宽×3 mm 厚的梁推荐最大跨度 29 mm，更宽的梁要更短（S06）。
+      来源冲突，取 21。
+    next_step: 把长桥分段（中间加立柱）、在桥底加 45° 倒角做成自支撑拱，或切片时对桥接区域加支撑
+
+  # ---------------- 机型打印尺寸 ----------------
+  - id: build.volume
+    title: 常见机型最大打印尺寸 X×Y×Z
+    standard: 厂商官网规格（各机型）
+    clause: "各厂商官网规格页 Build Volume / 打印尺寸"
+    requirement: 零件（含摆放方向）的包围盒不超过所选机型的打印尺寸
+    by: printer
+    value:
+      bambu_x1c: [256, 256, 256]
+      bambu_a1_mini: [180, 180, 180]
+      prusa_mk4: [250, 210, 220]
+      creality_ender3_v3_se: [220, 220, 250]
+      formlabs_form4: [200, 125, 210]
+      elegoo_saturn_4: [218.88, 122.88, 220]
+    check: auto
+    severity: error
+    basis: practice
+    verified: true
+    sources: [S14, S15, S16, S17, S18, S19]
+    note: >-
+      全部从厂商官网逐项核对：Bambu Lab 对比页 X1C 为 256*256*256 mm³、A1 mini 为 180*180*180 mm³（S14；原 x1/tech-specs 页已 404）；
+      Prusa MK4 发布文规格表 250×210×220 mm（S15），MK4S 产品页同为 250 x 210 x 220 mm（S16）；
+      Creality 支持页 Ender-3 V3 SE 220*220*250 mm（S17）；Formlabs Form 4 为 20.0 × 12.5 × 21.0 cm（S18）；
+      ELEGOO Saturn 4 12K 为 218.88 × 122.88 × 220 mm（S19；Saturn 4 Ultra 16K 是另一型号，尺寸不同）。
+      Formlabs 说明实际可打尺寸略小于标称（收缩与摆放），检查时建议留余量。
+    next_step: 换更大机型、旋转摆放（斜放利用对角线），或把零件拆成几段打印后用榫卯/销/胶粘接
+
+  # ---------------- 人工判断 / 计划项 ----------------
+  - id: overhang.max_length
+    title: SLA 无支撑悬臂最大长度
+    standard: 厂商设计指南（Hubs / Formlabs）
+    clause: "S03 设计规格表 Overhangs；S06 Maximum unsupported overhang length"
+    requirement: SLA 中与平台平行的无支撑悬臂长度不超过限值
+    by: process
+    value: {sla: 1.0}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S03, S06]
+    note: Hubs SLA 表"less than 1.0mm in length"（S03）；Formlabs Form 4 推荐最大 5.0 mm（S06）。来源冲突，取 1.0。FDM 悬臂按 overhang.max_angle 与 bridge.max_length 管。
+    next_step: 悬臂太长就在下面加支撑，或把悬臂下沿改成斜面
+
+  - id: drain_hole.diameter.min
+    title: SLA 空心件排水孔最小直径
+    standard: 厂商设计指南（Hubs / Formlabs）
+    clause: "S03 正文 drain holes；S06 Minimum drain hole diameter"
+    requirement: 空心的树脂件每个封闭腔至少开一个排水孔，孔径不小于限值，以排出未固化树脂、避免吸盘效应开裂
+    by: process
+    value: {sla: 3.5}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: false
+    sources: [S03, S06]
+    note: >-
+      Hubs："Drain holes should be at least 3.5mm in diameter"，每个空腔至少一个（S03）；Formlabs Form 4 最小 0.75 mm（S06）。来源冲突，取 3.5。
+      FDM 不需要排水孔。
+    next_step: 在空腔最靠近打印平台的一侧开 ≥3.5 mm 的孔（建议开两个，一进一出），或把零件改为实心
+
+  - id: wall.hollow.min
+    title: SLA 空心件外壳最小壁厚
+    standard: 厂商设计指南（Hubs）
+    clause: "S03 正文 hollowing"
+    requirement: 掏空的 SLA 零件外壳壁厚不小于限值
+    by: process
+    value: {sla: 2.0}
+    check: manual
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S03]
+    note: Hubs："keep the walls of the hollowed print at least 2mm thick"（S03）。只找到这一家。
+    next_step: 掏空时把外壳厚度设到 ≥2 mm
+
+  - id: layer.height
+    title: 常用层高范围
+    standard: 厂商设计指南 / 官网规格（Protolabs / Formlabs）
+    clause: "S07 Layer thickness；S18 Form 4 Layer thickness"
+    requirement: 层高在工艺常用范围内；层高越小台阶纹越细、打印越慢
+    by: process
+    value: {fdm: [0.1, 0.3], sla: [0.025, 0.2]}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S07, S18]
+    note: Protolabs FDM 层厚 100~300 µm（S07，高分辨率 100 µm、普通 200~254 µm、低 300~330 µm）；Formlabs Form 4 层厚 25~200 µm（S18）。
+    next_step: 外观件取小层高，功能件/大件取大层高；斜面台阶纹明显时减小层高或改摆放方向
+
+  - id: text.min
+    title: FDM 文字最小尺寸
+    standard: 厂商设计指南（Xometry / Stratasys Direct）
+    clause: "S09 Text；S11 3.9 Text"
+    requirement: FDM 凸字的笔画宽度和字高不小于限值，并用粗体等宽或无衬线字体
+    by: process
+    value: {fdm: {stroke_min: 1.0, stroke_recommended: [1.2, 1.5], height_min: 1.0}}
+    check: manual
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S09, S11]
+    note: >-
+      Xometry：凸字厚度至少 1 mm，字高至少 1 mm，推荐 1.2~1.5 mm 才清晰（S09）。Stratasys Direct 推荐 Courier New 等宽粗体、24 pt 以上（S11）。
+      SLA 文字按 feature.min 的 sla 值（凸 0.1、凹 0.4）。
+    next_step: 把字加粗加大（笔画 ≥1.2 mm），换粗体无衬线/等宽字体，尽量放在朝上的面上
+
+  - id: thread.insert
+    title: 螺纹与嵌件建议
+    standard: 厂商设计指南（Stratasys Direct / Protolabs）
+    clause: "S11 3.4 Threads、4.4 Fastening hardware；S12 全文"
+    requirement: 小螺纹不要直接打印；优先用嵌件，嵌件周围留足壁厚；SLA 不用热熔嵌件
+    value:
+      fdm_printed_thread_hole_min: 3.81
+      fdm_printed_post_min: 2.03
+      fdm_insert_wall_beyond_od: 2.03
+      sla_heat_stake_insert: false
+    check: manual
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S11, S12]
+    note: >-
+      Stratasys Direct：打印螺纹用圆角牙底（如 ACME），避免小于 0.15"（3.81 mm）的螺纹孔、小于 0.08"（2.03 mm）的柱；
+      热熔嵌件外圈至少再留 0.080"（2.03 mm）的壁，壁不够可用 Heli-Coil（S11）。数值为英寸原值换算。
+      Protolabs：打印塑料件螺纹孔推荐用嵌件而不是攻丝；SLA 材料怕热，应避免热熔嵌件；SLS/MJF 嵌件四周理想留 0.25"（6.35 mm）空间（S12）。
+    next_step: 小于 3.81 mm（0.15"）的螺纹孔不要直接打牙，改为打光孔后攻丝或装嵌件；热熔嵌件孔外加厚到嵌件外径 +2 mm 以上；树脂件用胶粘嵌件或自攻螺钉
+
+  - id: accuracy.xy
+    title: 尺寸精度（打印公差）
+    standard: 厂商设计指南（Protolabs / Prusa）
+    clause: "S07 Tolerances；S08 Tolerances；S10 Tolerances"
+    requirement: 图纸上标注的公差不要严于工艺能达到的精度；严于此的尺寸需后加工
+    by: process
+    value:
+      fdm: {percent: 0.5, at_least: 0.5}
+      sla: {xy_first_inch: 0.05, z_first_inch: 0.127, per_length_percent: 0.1}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S07, S08, S10]
+    note: >-
+      Protolabs FDM：原型级 ±0.5%、下限 ±0.5 mm；工业级 ±0.3%、下限 ±0.3 mm（S07）。Prusa：原装机至少 0.2 mm 精度（S10）。
+      Protolabs SLA（工业 Standard SLA）：X/Y 首英寸 ±0.05 mm、Z 首英寸 ±0.127 mm，再加名义长度的 0.1%；Formlabs SLA ±0.3%、最小 ±0.3 mm（S08）。
+      value 中 fdm 取原型级，sla 取工业 SLA；桌面树脂机按 Formlabs 行估算更稳妥。
+    next_step: 公差要求严于此的配合面留加工余量，打印后钻、铰或铣到尺寸
+
+  - id: hole.vertical.undersize
+    title: FDM 竖直孔偏小
+    standard: 厂商设计指南（Hubs / Stratasys Direct）
+    clause: "S01 Vertical axis holes；S11 3.1 Holes"
+    requirement: FDM 竖直孔通常打出来偏小，关键孔要预留后加工
+    value: null
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S01, S11]
+    note: Hubs：FDM 常把竖直孔打小，偏小量取决于机器、切片、孔径和材料，关键孔应打小后钻到尺寸（S01）。Stratasys Direct：孔一般略小，关键孔后续镗/铰（S11）。
+    next_step: 关键孔先打一个试样实测偏小量，按偏小量打小一点后钻/铰到尺寸
+
+  - id: anisotropy.z
+    title: FDM 各向异性（层间方向强度弱）
+    standard: 厂商设计指南（Hubs）
+    clause: "S01 Anisotropy / layer orientation"
+    requirement: FDM 零件沿层叠方向（Z 向）层间结合弱，受力方向应尽量与层平行
+    value: {weak_axis: z}
+    check: manual
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01]
+    note: Hubs："FDM components are inherently weaker in one direction due to layer orientation"，层间连接处有应力集中（S01）。本包未收具体强度折减比例。
+    next_step: 调整摆放方向，让主要拉力/弯曲应力方向与打印层平行；受力销、卡扣横着打
+
+  - id: build_plate.edge_chamfer
+    title: FDM 贴底边加倒角
+    standard: 厂商设计指南（Hubs）
+    clause: "S01 Corners / build plate edges"
+    requirement: 与打印平台接触的边加 45° 倒角或圆角，减少翘边和象脚
+    value: {chamfer_deg: 45}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S01]
+    note: Hubs："include a 45° chamfer or radius on all edges touching the build plate"（S01）。
+    next_step: 给贴底的外边加一个 45° 小倒角或圆角

@@ -1,0 +1,520 @@
+# 机加工（CNC 铣削 / 车削 / 钻孔）规则包（数据，不写死在代码里）。格式说明见同目录 README.md。
+# 键名与标准无关（wall.* / radius.* / hole.* / thread.* / key.* / fit.* / tolerance.* / roughness.* …），
+# 以后换 ISO 或厂商包时用同一套键就能切换；检查器只按键取值。
+# 每个数值都有出处（sources 里的编号）；verified: false 的条目是"未找到确证 / 来源冲突 / 只有第三方或课件转载"，待人核对。
+# 厂商经验值（basis: practice）不是国家标准条文，各厂能力不同，下单前以实际加工厂为准。
+
+pack:
+  id: cnc-machining
+  title: 机加工（CNC 铣削、车削、钻孔）可制造性与常用结构要素规则包
+  kind: machining
+  version: 0.1.0
+  updated: "2026-12-12"
+  units: {length: mm, angle: deg}
+  note: >-
+    auto 四条（wall.min、radius.inner.min、hole.depth_ratio.max、hole.diameter.min）取自 Hubs / Xometry / Fictiv / JLCCNC 等
+    加工厂设计指南的保守值；其余为国标结构要素与公差表（GB/T 145、3、6403.4、6403.5、193/196、197、1095/1096、
+    1800.1、1801、1804、1031），先收数值（planned）或人工判断（manual）。只收了常用档位，各条 note 写明收了哪几档。
+
+# 检查容差：工程约定，不是标准数值。检查器所有比较都用这里的容差。
+tolerances:
+  length: {value: 0.01, unit: mm, note: 壁厚、孔径、孔深、圆角半径与限值比较时的长度容差（工程约定；CNC 常规公差 ±0.1 mm 的十分之一量级，避免浮点误差误报）}
+  angle:  {value: 0.05, unit: deg, note: 判断"内角棱线是否与刀具轴线平行"、孔轴线是否与加工方向平行时的角度容差（工程约定）}
+
+sources:
+  S01: {title: "Hubs: How to design parts for CNC machining（设计规则汇总表）", url: "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/", accessed: "2026-12-12", reliability: vendor_guide}
+  S02: {title: "Protolabs: Design Guidelines - CNC Milling", url: "https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/", accessed: "2026-12-12", reliability: vendor_guide}
+  S03: {title: "Xometry: 10 Tips to Improve Your CAD Designs for CNC Machining", url: "https://xometry.com/resources/machining/10-tips-improve-cad-cnc-design", accessed: "2026-12-12", reliability: vendor_guide}
+  S04: {title: "JLCCNC: CNC Machining Design Guideline（刀具直径-加工深度-最小内 R 表）", url: "https://jlccnc.com/help/article/CNC-Machining-Design-Guideline", accessed: "2026-12-12", reliability: vendor_guide}
+  S05: {title: "Fictiv: CNC Machining Design Guide", url: "https://fictiv.com/?p=1397", accessed: "2026-12-12", reliability: vendor_guide}
+  S06: {title: "Protolabs: CNC hole design - through, blind, tapped and more", url: "https://www.protolabs.com/resources/blog/cnc-hole-design-through-blind-tapped-and-more/", accessed: "2026-12-12", reliability: vendor_guide}
+  S07: {title: "eFunda: Drilling - Design Guidelines", url: "https://www.efunda.com/processes/machining/drill_design.cfm", accessed: "2026-12-12", reliability: website}
+  S08: {title: "GB/T 1096-2003 普通型 平键（全文扫描，深圳大学）", url: "https://it.szu.edu.cn/__local/4/81/78/1B89976744DA822D53A0EA08D98_4CCEA397_3BB8E.pdf?e=.pdf", accessed: "2026-12-12", reliability: original}
+  S09: {title: "广东工业大学《画法几何与机械制图》课件 第7章第4节 键与销（附表3-1 普通平键键槽的尺寸及公差，GB/T 1095-2003）", url: "https://courses.gdut.edu.cn/mod/resource/view.php?id=49157", accessed: "2026-12-12", reliability: teaching}
+  S10: {title: "广东工业大学《画法几何与机械制图》课件 第7章第1节 螺纹（附表1-1 普通螺纹直径与螺距，摘自 GB/T 193/196-2003）", url: "https://courses.gdut.edu.cn/mod/resource/view.php?id=49154", accessed: "2026-12-12", reliability: teaching}
+  S11: {title: "广东工业大学《画法几何与机械制图》课件 9-4 零件图中的技术要求-1（基孔制优先、常用配合 GB/T 1801-2009）", url: "https://courses.gdut.edu.cn/mod/resource/view.php?id=49163", accessed: "2026-12-12", reliability: teaching}
+  S12: {title: "广东工业大学《画法几何与机械制图》课件 9-4 零件图中的技术要求-2-3（Ra 数值系列、Ra 与加工方法）", url: "https://courses.gdut.edu.cn/mod/resource/view.php?id=49164", accessed: "2026-12-12", reliability: teaching}
+  S13: {title: "清华大学出版社《公差配合与测量（第3版）》样章 第2章（表2.2 标准公差数值、表2.13/2.14 GB/T 1804 极限偏差）", url: "https://www.tup.tsinghua.edu.cn/upload/books/yz/067730-03.pdf", accessed: "2026-12-12", reliability: textbook}
+  S14: {title: "GB/T 1800.1-2020 英文版页面（例题中的 IT7/IT9 数值）", url: "https://www.chinesestandard.net/PDF.aspx/GBT1800.1-2020", accessed: "2026-12-12", reliability: original_translation}
+  S15: {title: "ISO 965-1:1998 样张（10 节：未注公差带代号即中等精度 6H/6g）", url: "https://cdn.standards.iteh.ai/samples/5393/bb7c10816efa4087b66e40d8375fb23b/ISO-965-1-1998.pdf", accessed: "2026-12-12", reliability: original}
+  S16: {title: "GB/T 197-2018 英文版页面（第8章 推荐公差带，仅见一句）", url: "https://www.chinesestandard.net/PDF.aspx/GBT197-2018", accessed: "2026-12-12", reliability: original_translation}
+  S17: {title: "机械设计在线工具 60°中心孔（标注摘自 GB/T 145-2001）", url: "https://www.mechtool.cn/structuraldesignandassembly/structuraldesignandassembly_60degreecenterhole.html", accessed: "2026-12-12", reliability: website}
+  S18: {title: "机械设计在线工具 普通螺纹收尾、肩距、退刀槽和倒角（标注摘自 GB/T 3-1997）", url: "https://www.mechtool.cn/boltsandnuts/boltsandnuts_commonthreadfinishshoulderdistancetoolwithdrawalgrooveandchamfer.html", accessed: "2026-12-12", reliability: website}
+  S19: {title: "机械设计在线工具 砂轮越程槽（标注摘自 GB/T 6403.5-1986）", url: "https://www.mechtool.cn/structuraldesignandassembly/structuraldesignandassembly_grindingwheelgroove.html", accessed: "2026-12-12", reliability: website}
+  S20: {title: "机械设计在线工具 零件倒圆与倒角（标注摘自 GB/T 6403.4-1986）", url: "https://www.mechtool.cn/structuraldesignandassembly/structuraldesignandassembly_roundingandchamferingofparts.html", accessed: "2026-12-12", reliability: website}
+  S21: {title: "GB/T 6403.4-2008 英文版页面（表1 R、C 尺寸系列）", url: "https://www.chinesestandard.net/PDF/English.aspx/GBT6403.4-2008", accessed: "2026-12-12", reliability: original_translation}
+  S22: {title: "GB/T 145-2001 英文版预览（前言：A/B/C/R 型及与 ISO 866/2540/2541、DIN 332/2 的对应）", url: "https://www.chinesestandard.net/PDF-EN/GBT145-2001EN-P05P-H4160H-440911.pdf", accessed: "2026-12-12", reliability: original_translation}
+  S23: {title: "Wikipedia: Engineering fit（ISO 基孔制配合用途表）", url: "https://en.wikipedia.org/wiki/Engineering_fit", accessed: "2026-12-12", reliability: website}
+  S24: {title: "University of Pennsylvania MEAM Design: Tap Drill Chart", url: "https://medesign.seas.upenn.edu/index.php/Guides.TapDrillChart", accessed: "2026-12-12", reliability: teaching}
+  S25: {title: "Hubs: As-machined surface finish（标准表面 Ra 3.2 μm）", url: "https://www.hubs.com/surface-finishing-services/as-machined-services/", accessed: "2026-12-12", reliability: vendor_guide}
+  S26: {title: "广东工业大学《画法几何与机械制图》课件 9-2 零件上常见工艺结构的表示法（倒角角度、钻孔锥角 120°）", url: "https://courses.gdut.edu.cn/mod/resource/view.php?id=49161", accessed: "2026-12-12", reliability: teaching}
+  S27: {title: "GB/T 1804-2000 英文版预览（范围：适用于金属切削加工尺寸；f/m/c/v 四级）", url: "https://www.chinesestandard.net/PDF-EN/GBT1804-2000EN-P06P-H5002H-325107.pdf", accessed: "2026-12-12", reliability: original_translation}
+
+rules:
+  # ================= auto：检查器自动查（value 结构固定，勿改键名） =================
+  - id: wall.min
+    title: 最小壁厚
+    standard: 厂商设计指南（Hubs / Xometry / JLCCNC / Fictiv / Protolabs）
+    clause: "Hubs 设计规则表 Thin walls；Xometry Tip #1；JLCCNC Wall thickness"
+    requirement: 铣削件的薄壁不小于推荐最小壁厚，金属 0.8 mm、塑料 1.5 mm；更薄的壁易振刀、变形、精度难保
+    by: material
+    value: {metal: 0.8, plastic: 1.5}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S03, S04, S05, S02]
+    note: >-
+      取保守的"推荐值"：Hubs 推荐 0.8（金属）/1.5（塑料），可行 0.5/1.0；JLCCNC 同为 0.8/1.5（绝对最小 0.5/1）；
+      Xometry 写 0.794（金属）/1.5（塑料）；Fictiv 只要求 >0.25（金属）/>0.50（塑料）；Protolabs 不分材料，特征厚度建议 >0.51、
+      名义厚度须 >1.02。各家未按铝/钢细分，故只给 metal/plastic 两键；检查器需把用户材料（铝、钢、ABS、POM 等）先归到这两类。
+    next_step: 把薄壁加厚到 ≥0.8 mm（金属）或 ≥1.5 mm（塑料）；做不到就降低壁高、加筋，或与加工厂确认可行的 0.5/1.0 mm 下限
+
+  - id: radius.inner.min
+    title: 型腔竖直内角最小圆角半径
+    standard: 厂商设计指南（Hubs / Fictiv / JLCCNC）
+    clause: "Hubs 设计规则表 Internal edges - Vertical corner radius；Fictiv 内角圆角"
+    requirement: 与刀具轴线平行的内凹棱角（型腔/槽的竖直内角）不能是尖角，圆角半径建议 ≥ 型腔深度的 1/3，且不小于 0.8 mm
+    value: {per_depth: 0.333, at_least: 0.8}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S05, S04, S03]
+    note: >-
+      按 LimitSpec 读：限值 = max(per_depth × H, at_least)，H 为型腔深度（per_depth 是本规则附加键）；不知道 H 时取 at_least。
+      尖角（R=0）一律违规。出处：Hubs 推荐竖直内角 R ≥ ⅓ 腔深（越大越好），底面圆角推荐 0.5、1 mm 或不倒；
+      Fictiv"尽量避免小于 0.8 mm 的半径"，并建议 R 约为刀具半径；Xometry 建议内角 R 取铣刀半径的 130%；
+      JLCCNC 另给公式 R = H/10 + 0.5（D = H/5），腔深 ≤3 mm 时可做到 R0.5，比 ⅓H 宽松。本包取最保守的 ⅓H 与 0.8 mm。
+      必须是尖角时（如装方形件），改用"T 形骨/狗骨"清角或电火花，Hubs 有此建议。
+    next_step: 把型腔竖直内角改成圆角，R ≥ 腔深/3 且 ≥0.8 mm；需要放方形零件时在角上加 T 形骨（dog-bone）清角
+
+  - id: hole.depth_ratio.max
+    title: 钻孔深径比上限
+    standard: 厂商设计指南（Hubs / Xometry / Fictiv）
+    clause: "Hubs 设计规则表 Holes - Maximum depth；Xometry Tip #9"
+    requirement: 孔深不宜超过公称直径的 4 倍（推荐值）；更深的孔需要长钻/枪钻，成本和偏斜风险上升
+    value: {blind: 4, through: 4}
+    beyond_recommended: {typical_max: 10, feasible_max: 40}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S03, S05, S06, S07]
+    note: >-
+      Hubs：推荐 4×D，常规可做 10×D，极限 40×D；Xometry：限制在 4×D，最深约 10×D 但更贵；Fictiv：最大 12×钻头直径；
+      Protolabs：超过约 6×D 的孔应尽早做可制造性评估；eFunda 更严，建议避免深径比 >3。
+      各家都没有把盲孔和通孔分开给值，blind/through 都取推荐值 4（通孔排屑、冷却较好，但没有来源给出更宽的数）。
+      附加键 beyond_recommended 只作提示：>10 视为需要特殊工艺，>40 基本不可行。盲孔另见 hole.blind.extra_depth。
+    next_step: 把孔深降到 4×D 以内（加大孔径、改台阶孔、两端对钻或改通孔）；确需深孔时在图上注明并与加工厂确认长钻/枪钻
+
+  - id: hole.diameter.min
+    title: 最小孔径
+    standard: 厂商设计指南（Hubs）
+    clause: "Hubs 设计规则表 Holes - Diameter"
+    requirement: 钻/铣孔直径不小于 1 mm，并尽量用标准钻头尺寸
+    value: {mm: 1.0}
+    check: auto
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S03, S07]
+    note: >-
+      Hubs："可行：大于 1 mm 的任意直径；推荐：标准钻头尺寸"；Hubs 小特征一栏推荐最小孔径 2.5 mm（可行 0.05 mm，需微钻）；
+      Xometry：多数 CNC 最小刀具直径 2.5 mm；eFunda 建议尽量不小于 1/8 in（3.175 mm）。
+      本规则只拦 <1 mm 的孔；1~2.5 mm 的孔可以做但贵、易断刀，检查器可另给 info 提示。
+    next_step: 把孔径加大到 ≥1 mm（最好 ≥2.5 mm 并取标准钻头尺寸）；必须更小时改用激光/电火花并与加工厂确认
+
+  # ================= 厂商经验（manual / planned） =================
+  - id: cavity.depth.max
+    title: 型腔深度与刀具可达性
+    standard: 厂商设计指南（Hubs / JLCCNC / Fictiv / Xometry）
+    clause: "Hubs Cavities and pockets；JLCCNC Cavity depth；Fictiv milling depth"
+    requirement: 型腔深度建议 ≤ 4 倍型腔宽度；按刀具算，切深 2~3 倍刀径最好，≥5 倍刀径需特殊刀具或多轴
+    value:
+      per_width_recommended: 4
+      per_tool_diameter_best: [2, 3]
+      per_tool_diameter_special: 5
+      endmill_depth_by_material: {plastic: 15, aluminum: 10, steel: 5}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S04, S05, S03]
+    note: >-
+      Hubs：推荐腔深 = 4 × 腔宽；JLCCNC：切深 2~3 倍刀径效果最好（φ12 刀可安全做约 25 深），≥5 倍刀径需特殊刀具或多轴；
+      Fictiv：立铣刀切深不超过刀径的 15 倍（塑料）/10 倍（铝）/5 倍（钢）；Xometry：腔深不超过宽度的 3~5 倍。
+      JLCCNC 刀径-最大加工长度表（只收几档，mm）：φ2→10、φ3→15、φ4→20、φ6→30、φ8→40、φ10→50、φ12→60。
+    next_step: 加宽型腔或减浅深度，使腔深 ≤4×腔宽；窄深槽改成两面加工、分体组装或电火花
+
+  - id: hole.blind.extra_depth
+    title: 盲孔加钻深度与钻尖
+    standard: 厂商设计指南（Fictiv）/ 机械制图教学惯例
+    clause: "Fictiv Holes；eFunda Drilling；广工课件 钻孔结构"
+    requirement: 盲孔钻深比有效深度多约 25%，给切屑和钻尖锥留空间；孔底按钻尖锥角画（制图按 120°），不要设计平底盲孔
+    value: {extra_depth_ratio: 0.25, drill_point_angle_drawn: 120, flat_bottom: avoid}
+    check: manual
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S05, S07, S26]
+    note: >-
+      25% 与"避免平底孔"见 Fictiv、eFunda（eFunda 为专业网站）；120° 是 GB 制图画法惯例（课件：锥台由钻头锥尖形成，按 120° 画，无需标注），
+      实际麻花钻顶角常见 118°，本次未找到厂商原文。入口/出口面应垂直于孔轴（eFunda、课件），否则钻头偏斜。
+    next_step: 盲孔深度在有效深度上加约 25%，孔底画成 120° 锥；钻孔入口斜面先铣平台
+
+  - id: thread.depth
+    title: 螺纹孔有效长度与底部留空
+    standard: 厂商设计指南（Hubs / Xometry / JLCCNC / Fictiv）
+    clause: "Hubs Threads - Thread length；Xometry Tip #7；JLCCNC Holes and threads"
+    requirement: 螺纹有效长度最少 1.5D、推荐不超过 3D；盲螺纹孔底部至少留 0.5D 不攻丝段
+    value: {min_per_d: 1.5, recommended_max_per_d: 3, blind_unthreaded_per_d: 0.5}
+    check: planned
+    severity: warning
+    basis: practice
+    verified: true
+    sources: [S01, S03, S04, S05]
+    note: >-
+      Hubs：最小 1.5×公称直径，推荐 3×公称直径；JLCCNC：螺纹长度不宜超过 3 倍孔径，盲孔底部至少留 0.5 倍孔径不攻丝；
+      Xometry 写"螺纹不长于孔径 2 倍"、盲孔底部留 ≥0.5D；Fictiv：旋合 1~1.5D，超过 3 倍丝锥直径算深攻丝。取 1.5D~3D、底留 0.5D。
+      Hubs：螺纹规格最小 M1，推荐 M6 以上；Protolabs 铣削支持 M2~M12。
+    next_step: 螺纹深度改为 1.5D~3D；盲孔在螺纹下方再钻深至少 0.5D
+
+  - id: thread.tap_drill
+    title: 粗牙螺纹攻丝底孔直径
+    standard: 工程经验（底孔 ≈ d − P）
+    clause: "Penn Tap Drill Chart；JLCCNC M3 底孔示例"
+    requirement: 普通粗牙内螺纹攻丝底孔取约 d − P（约 75% 牙高）
+    value: {M3: 2.5, M4: 3.3, M5: 4.2, M6: 5.0, M8: 6.8, M10: 8.5, M12: 10.2, M16: 14.0, M20: 17.5, M24: 21.0}
+    rule_of_thumb: "d - P"
+    check: planned
+    severity: info
+    basis: derived
+    verified: false
+    sources: [S24, S04, S10]
+    note: >-
+      推导：底孔 = 公称直径 − 粗牙螺距（螺距见 thread.coarse_pitch）。Penn 表（75% 牙）M3~M10 与本表一致：2.50/3.30/4.20/5.00/6.80/8.50，
+      但 M12 写 10.30（用英制钻 13/32"）；JLCCNC 例：M3×0.5 用 φ2.5 底孔，φ3 过大。M16~M24 只按 d−P 推出，未找到原表核对。
+      软材料（铝、塑料）可略加大。
+    next_step: 按 d − P 取底孔并选最接近的标准钻头；图上注明底孔直径与钻深
+
+  - id: tolerance.machining_typical
+    title: CNC 常规可达公差
+    standard: 厂商设计指南（Hubs / Protolabs）
+    clause: "Hubs 设计规则表 Tolerances；Protolabs Tolerances"
+    requirement: 未特别要求时 CNC 常规公差约 ±0.1 mm（Hubs），可做到 ±0.02 mm 但更贵；Protolabs 自动化工厂 ±0.13 mm
+    value: {typical: 0.1, feasible: 0.02, protolabs_automated: 0.13}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S01, S02]
+    note: Protolabs 半自动工厂按 ISO 2768-1 中等或精密级（随材料）；国标未注公差见 tolerance.general
+    next_step: 只在配合面标紧公差，其余用未注公差（GB/T 1804-m）
+
+  - id: roughness.as_machined
+    title: 机加工标准表面粗糙度
+    standard: 厂商设计指南（Hubs）
+    clause: "Hubs As-machined"
+    requirement: 加工厂默认"原样加工"表面为 Ra 3.2 μm，更光的表面需要另加精加工
+    value: {ra_um: 3.2}
+    check: manual
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S25]
+    next_step: 一般面不标或标 Ra 3.2；只在配合、密封、滑动面标 Ra 1.6 及以下
+
+  # ================= 国标结构要素（planned：先收数值） =================
+  - id: center_hole.size
+    title: 中心孔尺寸（A 型）
+    standard: GB/T 145-2001
+    clause: "表1 A 型（另有 B、C、R 型）"
+    requirement: 轴类零件两端中心孔按 GB/T 145 选 A/B/C/R 型；A 型不带护锥，按 d 取 D、l2，t 为参考值
+    value:
+      types: [A, B, C, R]
+      A:
+        d:  [1.00, 1.60, 2.00, 2.50, 3.15, 4.00, 6.30, 10.00]
+        D:  [2.12, 3.35, 4.25, 5.30, 6.70, 8.50, 13.20, 21.20]
+        l2: [0.97, 1.52, 1.95, 2.42, 3.07, 3.90, 5.98, 9.70]
+        t_ref: [0.9, 1.4, 1.8, 2.2, 2.8, 3.5, 5.5, 8.7]
+      avoid_sizes: [0.50, 0.63, 0.80, 1.25, 5.00, 8.00]
+    check: planned
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S17, S22]
+    note: >-
+      只收了 A 型不带括号的 8 档（括号内 0.5/0.63/0.8/1.25/5/8 "尽量不用"）。数值只来自机械设计在线工具网页（第三方转载，表头为
+      A/B/R 型合表，本包按列位置取 A 型 D、l2、t），标准原表未见；GB/T 145-2001 英文预览只确认 A/B/C/R 四型及 A 型等同 ISO 866 附录。
+      网页注：A、B 型 l1 取决于中心钻长度，重磨后也不应小于 t；A 型同时列出 D 和 l2，制造厂可任选其一。
+    next_step: 按轴径与质量选中心孔规格，在图上用 GB/T 4459.5 规定的中心孔符号标注（如"GB/T 4459.5-A2/4.25"）
+
+  - id: undercut.thread
+    title: 螺纹退刀槽（外螺纹 / 内螺纹）
+    standard: GB/T 3-1997
+    clause: "外螺纹退刀槽表、内螺纹退刀槽表"
+    requirement: 车削螺纹到台阶处应留退刀槽；外螺纹槽宽 g1~g2、槽底径 dg、圆角 r；内螺纹槽宽 G1、槽底径 Dg、圆角 R 按螺距取
+    value:
+      external:
+        P:      [0.5,  0.7,  0.8,  1,    1.25, 1.5,  1.75, 2,    2.5,  3]
+        g1_min: [0.8,  1.1,  1.3,  1.6,  2,    2.5,  3,    3.4,  4.4,  5.2]
+        g2_max: [1.5,  2.1,  2.4,  3,    3.75, 4.5,  5.25, 6,    7.5,  9]
+        dg:     ["d-0.8", "d-1.1", "d-1.3", "d-1.6", "d-2", "d-2.3", "d-2.6", "d-3", "d-3.6", "d-4.4"]
+        r_approx: [0.2, 0.4,  0.4,  0.6,  0.6,  0.8,  1,    1,    1.2,  1.6]
+      internal:
+        P:        [0.5, 0.7, 0.8, 1,     1.25,  1.5,   1.75,  2,     2.5,   3]
+        G1_normal: [2,  2.8, 3.2, 4,     5,     6,     7,     8,     10,    12]
+        G1_short:  [1,  1.4, 1.6, 2,     2.5,   3,     3.5,   4,     5,     6]
+        Dg:       ["D+0.3", "D+0.3", "D+0.3", "D+0.5", "D+0.5", "D+0.5", "D+0.5", "D+0.5", "D+0.5", "D+0.5"]
+        R_approx: [0.2, 0.4, 0.4, 0.5,   0.6,   0.8,   0.9,   1,     1.2,   1.5]
+    check: planned
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S18]
+    note: >-
+      只收了 M3~M24 粗牙用到的螺距 0.5~3 共 10 档。数值只来自机械设计在线工具网页（第三方转载 GB/T 3-1997），标准原文未见。
+      网页同表还给出收尾 x、肩距 a；参考关系：外螺纹 g2≈3P、内螺纹 G1(一般)=4P、G1(短)=2P、R≈0.5P。
+    next_step: 在螺纹终止的台阶处按螺距加退刀槽，标注为"槽宽×槽底直径"或"槽宽×槽深"
+
+  - id: undercut.grinding
+    title: 砂轮越程槽（回转面及端面）
+    standard: GB/T 6403.5-2008
+    clause: "回转面及端面砂轮越程槽表"
+    requirement: 需要磨削的外圆与台阶相接处留砂轮越程槽；槽内二直线相交处不允许尖角，r 与 h 满足 r < 3h（网页原文）
+    value:
+      b1: [0.6, 1.0, 1.6, 2.0, 3.0, 4.0, 5.0, 8.0, 10]
+      b2: [2.0, 3.0, 3.0, 4.0, 4.0, 5.0, 5.0, 8.0, 10]
+      h:  [0.1, 0.2, 0.2, 0.3, 0.4, 0.4, 0.6, 0.8, 1.2]
+      r:  [0.2, 0.5, 0.5, 0.8, 1.0, 1.0, 1.6, 2.0, 3.0]
+      d_range: ["<=10", "<=10", "<=10", ">10~50", ">10~50", ">50~100", ">50~100", ">100", ">100"]
+    check: planned
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S19, S26]
+    note: >-
+      九列按 b1 对齐（同一列的 b2/h/r/d 为同一规格；原表按合并单元格排列，本包按列展开）。数值来自机械设计在线工具网页，
+      该页标注出自 GB/T 6403.5-1986（旧版）；2008 版是否改值未核，标准原文未见。网页另有平面、V 形、燕尾导轨越程槽表，未收。
+      课件（S26）确认 GB/T 6403.5-2008 列出越程槽推荐结构，常用局部放大图表示。
+    next_step: 磨削外圆靠台阶处按轴径加越程槽，并画局部放大图标注 b、h、r
+
+  - id: chamfer.series
+    title: 零件倒圆与倒角（R、C 系列及按直径推荐值）
+    standard: GB/T 6403.4-2008
+    clause: "表1 R、C 尺寸系列；与直径 φ 相应的倒角 C、倒圆 R 推荐值表"
+    requirement: 倒圆半径 R、倒角 C 优先取标准系列；按配合直径 D 选 R 或 C；倒角一般 45°，也可 30° 或 60°
+    value:
+      series: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10, 12, 16, 20, 25, 32, 40, 50]
+      by_diameter:
+        D: ["<=3", ">3~6", ">6~10", ">10~18", ">18~30", ">30~50", ">50~80", ">80~120", ">120~180", ">180~250", ">250~320", ">320~400", ">400~500"]
+        R_or_C: [[0.1, 0.2], [0.3, 0.4], [0.5, 0.6], 0.8, 1.0, [1.2, 1.6], 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0]
+      mating_Cmax_by_R1:
+        R1:   [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0]
+        Cmax: [null, 0.1, 0.1, 0.2, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0, 2.5, 3.0, 4.0]
+      angle: {default: 45, allowed: [30, 60]}
+    check: planned
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S21, S20, S26]
+    note: >-
+      R/C 系列前 17 个值（0.1~8.0）见 GB/T 6403.4-2008 英文页面（S21），10~50 在该页文字粘连，按机械设计在线网页（S20）的 10/12/16/20/25 补齐，32/40/50 只凭英文页粘连文字推断。
+      按直径推荐值与配合件 Cmax（C < 0.58R1）只收到 D ≤ 500，来自机械设计在线网页，该页标注出自 1986 版，2008 版是否改值未核。
+      45°/30°/60° 角度见网页注与课件（S26）。
+    next_step: 按轴/孔直径从推荐表取 C 或 R，标注为"C1"（45°）或"R1"；配合件倒角要小于对方圆角（C < 0.58R1）
+
+  - id: thread.coarse_pitch
+    title: 普通螺纹粗牙螺距与小径（M3~M24）
+    standard: GB/T 193-2003 / GB/T 196-2003
+    clause: "直径与螺距系列、基本尺寸（附表1-1 摘录）"
+    requirement: 公称直径优先选第一系列；粗牙螺纹标记中不注螺距
+    value:
+      d:     [3,     4,     5,     6,     8,     10,    12,     16,     20,     24]
+      P:     [0.5,   0.7,   0.8,   1,     1.25,  1.5,   1.75,   2,      2.5,    3]
+      D1_d1: [2.459, 3.242, 4.134, 4.917, 6.647, 8.376, 10.106, 13.835, 17.294, 20.752]
+      second_series: {3.5: 0.6, 4.5: 0.75, 14: 2, 18: 2.5, 22: 2.5}
+    check: planned
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S10]
+    note: >-
+      只收第一系列 M3~M24（第二系列 M3.5/M4.5/M14/M18/M22 只记螺距）。数值来自广工课件附表1-1（注"摘自 GB/T 193-2003、GB/T 196-2003"），
+      为高校课件转载，标准原文未见。课件注：优先选用第一系列；M14×1.25 仅用于火花塞。
+    next_step: 螺纹改用第一系列规格（M3/M4/M5/M6/M8/M10/M12/M16/M20/M24），粗牙标注不写螺距
+
+  - id: thread.tolerance_class
+    title: 普通螺纹公差带（常用 6H/6g）
+    standard: GB/T 197-2018（对应 ISO 965-1）
+    clause: "ISO 965-1:1998 第10节 标记；GB/T 197-2018 第8章 推荐公差带"
+    requirement: 一般用途取中等精度：内螺纹 6H、外螺纹 6g（M1.6 及以上）；不注公差带代号即表示中等精度的这两个公差带
+    value:
+      default_medium: {internal: 6H, external: 6g, applies_from_d: 1.6}
+      small_threads_up_to_M1_4: {internal: 5H, external: 6h}
+      fit_designation_example: "M6-6H/6g"
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S15, S16, S10]
+    note: >-
+      数值逐字见 ISO 965-1:1998 原文样张：未注公差带代号 = "medium" 质量，内螺纹 M1.4 及以下 5H、M1.6 及以上 6H；外螺纹 M1.4 及以下 6h、M1.6 及以上 6g。
+      GB/T 197-2018 原文本次未见（英文页只见"公差带宜优先从表7和表8选取"一句），GB 与 ISO 该条是否完全一致待核。
+      课件示例：M10-6H 为粗牙内螺纹中、顶径公差带 6H、中等旋合长度；中等旋合长度 N 不注，左旋加 LH。
+    next_step: 一般螺纹不注公差带（即 6H/6g）；有配合精度要求时按 GB/T 197 表 7/8 选并写成"M10-6H"或"M10-5g6g"
+
+  - id: key.flat.size
+    title: 普通平键尺寸 b×h 与倒角
+    standard: GB/T 1096-2003
+    clause: "表1 普通平键的尺寸与公差"
+    requirement: 普通平键宽 b（公差 h8）、高 h（矩形 h11、方形 h8）按表配对，棱边倒角或倒圆 s 按 b 取
+    value:
+      b: [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+      h: [2, 3, 4, 5, 6, 7, 8,  8,  9,  10, 11, 12, 14]
+      s_chamfer: {"2-4": [0.16, 0.25], "5-8": [0.25, 0.40], "10-18": [0.40, 0.60], "20-22": [0.60, 0.80]}
+      b_tolerance: h8
+      h_tolerance: {square: h8, rectangular: h11}
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S08]
+    note: >-
+      只收 b = 2~22（13 档）。数值逐一核对 GB/T 1096-2003 表1 原文扫描（S08）。长度 L 系列（6~250，按 b 有范围）未收。
+      2003 版平键/键槽标准表中不再按轴径给键的规格（S08 表1 与 S09 附表都无轴径列），按轴径选键需查设计手册，本次未收。
+    next_step: 按传递扭矩与轴径（查设计手册）选 b×h，键长取标准长度系列并比轮毂短 5~10 mm
+
+  - id: keyway.size
+    title: 普通平键键槽深度 t1（轴）、t2（毂）与宽度公差
+    standard: GB/T 1095-2003
+    clause: "键槽的尺寸与公差表"
+    requirement: 轴槽深 t1、毂槽深 t2 按键 b×h 取；宽度公差按联结松紧：正常联结 轴 N9/毂 JS9，紧密联结 轴毂 P9，松联结 轴 H9/毂 D10
+    value:
+      bxh: ["2x2", "3x3", "4x4", "5x5", "6x6", "8x7", "10x8", "12x8", "14x9", "16x10", "18x11", "20x12"]
+      t1:  [1.2,   1.8,   2.5,   3.0,   3.5,   4.0,   5.0,    5.0,    5.5,    6.0,     7.0,     7.5]
+      t2:  [1.0,   1.4,   1.8,   2.3,   2.8,   3.3,   3.3,    3.3,    3.8,    4.3,     4.4,     4.9]
+      depth_tolerance: {"2x2..6x6": "+0.1/0", "8x7..32x18": "+0.2/0"}
+      width_tolerance: {normal: {shaft: N9, hub: JS9}, tight: {shaft: P9, hub: P9}, loose: {shaft: H9, hub: D10}}
+      drawing_note: "轴槽深注 t1 或 (d-t1)，毂槽深注 (d+t2)"
+    check: planned
+    severity: warning
+    basis: standard
+    verified: false
+    sources: [S09]
+    note: >-
+      只收 2×2~20×12（12 档，约对应 6~50 mm 常用轴径）。数值来自广工课件附表3-1（GB/T 1095-2003），为高校课件转载，标准原文未见；
+      b×h 与 GB/T 1096 原文（S08）一致。课件例：20×12 的键得 t1=7.5、t2=4.9。
+    next_step: 按键的 b×h 查 t1、t2，零件图上轴槽注 (d−t1)、毂槽注 (d+t2)，宽度按联结类型注 N9/JS9 等
+
+  # ================= 公差、配合、粗糙度 =================
+  - id: fit.common
+    title: 常用（优先）配合及用途
+    standard: GB/T 1800.1-2020 / GB/T 1801-2009
+    clause: "基孔制优先、常用配合表（GB/T 1801-2009，课件摘录）"
+    requirement: 优先采用基孔制；尽量选优先配合
+    value:
+      hole_basis_preferred: ["H7/g6", "H7/h6", "H7/k6", "H7/n6", "H7/p6", "H7/s6", "H7/u6", "H8/f7", "H8/h7", "H9/d9", "H9/h9", "H11/c11", "H11/h11"]
+      type:
+        clearance: ["H11/c11", "H9/d9", "H8/f7", "H7/g6", "H7/h6", "H8/h7", "H9/h9", "H11/h11"]
+        transition: ["H7/k6", "H7/n6"]
+        interference: ["H7/p6", "H7/s6", "H7/u6"]
+      usage:
+        "H7/g6": 滑动配合，间隙很小，装拆方便、可转动滑动并精确定位（导向轴、滑移齿轮、曲轴轴颈）
+        "H7/h6": 定位间隙配合，可不用力装拆（精确导向的固定件定位）
+        "H7/k6": 过渡配合，可用橡胶锤装拆（轮毂、齿轮、带轮、轴套、轴承）
+        "H7/n6": 过渡配合，需轻压装拆（堵头、从动衬套、轴上衔铁）
+        "H7/p6": 轻过盈，冷压装拆（轮毂、轴承、衬套、挡圈）
+        "H7/s6": 中等过盈，热压或大力冷压（齿轮、轴、衬套的永久固定）
+        "H8/f7": 小间隙转动配合，中等转速与轴颈压力（轴、主轴、滑杆）
+        "H9/d9": 大间隙转动配合，精度要求不高（高转速、温差大、重载轴颈）
+        "H11/c11": 很大间隙，精度要求不高（铰链、插销，暴露于腐蚀、高温、脏污处）
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S11, S23]
+    note: >-
+      优先配合清单与间隙/过渡/过盈分类来自广工课件所载 GB/T 1801-2009 表（黄色加粗为优先），表注：H7/p6 在公称尺寸 ≤3 mm、
+      H8/r7 在 ≤100 mm 时为过渡配合。GB/T 1801-2009 已由 GB/T 1800.1-2020 代替，2020 版推荐配合清单本次未见原文。
+      usage 用途说明来自 Wikipedia ISO 配合表（专业网站，非标准条文）。
+    next_step: 按功能选配合：转动/滑动用 H7/g6 或 H8/f7，定位可拆用 H7/h6、H7/k6，压装传扭用 H7/p6、H7/s6
+
+  - id: fit.it_grades
+    title: 标准公差 IT6~IT9 数值（公称尺寸 ≤500 mm）
+    standard: GB/T 1800.1-2020
+    clause: "表1 标准公差数值（教材摘自 GB/T 1800.1-2009）"
+    requirement: 公差等级与公称尺寸段确定标准公差值（单位 μm）
+    value:
+      unit: um
+      ranges: [[0, 3], [3, 6], [6, 10], [10, 18], [18, 30], [30, 50], [50, 80], [80, 120], [120, 180], [180, 250], [250, 315], [315, 400], [400, 500]]
+      IT6: [6,  8,  9,  11, 13, 16, 19, 22, 25,  29,  32,  36,  40]
+      IT7: [10, 12, 15, 18, 21, 25, 30, 35, 40,  46,  52,  57,  63]
+      IT8: [14, 18, 22, 27, 33, 39, 46, 54, 63,  72,  81,  89,  97]
+      IT9: [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155]
+    check: planned
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S13, S14]
+    note: >-
+      尺寸段为"大于 下限 至 上限"（第一段 ≤3）。数值来自清华大学出版社《公差配合与测量（第3版）》表2.2（注"GB/T 1800.1-2009"）；
+      2020 版抽查：S14 例题中 IT7(18~30)=21、IT7(80~120)=35、IT9(18~30)=52 与本表一致。只收 IT6~IT9、≤500 mm。
+      常用对应：车/铣精加工约 IT7~IT9，磨削 IT6~IT7（经验，未单独核出处）。
+    next_step: 配合尺寸的公差带按"基本偏差 + IT 等级"查表，孔常比轴低一级（如 H7/g6）
+
+  - id: tolerance.general
+    title: 未注公差（线性尺寸、倒圆半径与倒角高度）
+    standard: GB/T 1804-2000
+    clause: "表1 线性尺寸的极限偏差；表2 倒圆半径和倒角高度尺寸的极限偏差"
+    requirement: 未注公差尺寸按 f/m/c/v 等级取对称极限偏差，在技术要求中注明，如"未注公差按 GB/T 1804-m"
+    value:
+      linear:
+        ranges: [[0.5, 3], [3, 6], [6, 30], [30, 120], [120, 400], [400, 1000], [1000, 2000], [2000, 4000]]
+        f: [0.05, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, null]
+        m: [0.1,  0.1,  0.2, 0.3,  0.5, 0.8, 1.2, 2]
+        c: [0.2,  0.3,  0.5, 0.8,  1.2, 2,   3,   4]
+        v: [null, 0.5,  1,   1.5,  2.5, 4,   6,   8]
+      radius_chamfer:
+        ranges: [[0.5, 3], [3, 6], [6, 30], [30, null]]
+        f_m: [0.2, 0.5, 1, 2]
+        c_v: [0.4, 1, 2, 4]
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S13, S27]
+    note: >-
+      数值为 ± 对称偏差（mm），逐一核对清华大学出版社《公差配合与测量（第3版）》表2.13 页面图像（摘自 GB/T 1804-2000）；
+      表2.14（倒圆半径和倒角高度）取自同页文字层，排版错位，按行序还原，建议再对图核一次。GB/T 1804 英文预览（S27）确认
+      四个等级、适用于金属切削加工尺寸。同一数据在 gb-drawing.yaml 的 tolerance.general_linear 中也有（那边只有第三方出处）。
+    next_step: 在技术要求写"未注线性尺寸公差按 GB/T 1804-m"；需要更紧的尺寸单独标注公差
+
+  - id: roughness.by_process
+    title: 表面粗糙度 Ra 系列与加工方法
+    standard: GB/T 1031-2009
+    clause: "Ra 数值系列（第一系列）；教学用 Ra-加工方法对照表"
+    requirement: Ra 优先从数值系列选取；常用范围 Ra 0.025~6.3 μm 优先用 Ra；按加工方法能达到的范围选值
+    value:
+      unit: um
+      ra_series: [0.012, 0.025, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.3, 12.5, 25, 50, 100]
+      by_process:
+        rough_turn_mill_drill: [12.5, 100]
+        finish_turn_mill_ream_bore_rough_grind: [1.6, 6.3]
+        precision_turn_mill_bore_grind: [0.2, 0.8]
+        lap_polish_superfinish: [0.006, 0.1]
+      typical_use:
+        "12.5": 不接触表面、不重要的接触面（螺钉孔、倒角、机座底面）
+        "6.3~1.6": 无相对运动的接触面、键与键槽工作面、低速配合面
+        "0.8~0.2": 与滚动轴承配合面、锥销孔、滑动轴承配合面、齿面
+    check: manual
+    severity: info
+    basis: standard
+    verified: false
+    sources: [S12, S25]
+    note: >-
+      Ra 数值系列与加工方法对照来自广工课件（表"Ra 值对应的加工方法及应用举例"），为高校课件，GB/T 1031 原文未见；
+      课件对照为：100~25 粗车/粗铣/钻等，12.5 粗车/刨/立铣/钻，6.3~1.6 精车/精铣/精刨/铰/镗/粗磨，0.8~0.2 精车/精铣/精拉/精镗/精磨，
+      0.1~0.006 研磨/抛光/超精研。Hubs 原样加工默认 Ra 3.2（S25）。
+    next_step: 按表面功能选 Ra，并确认所选加工方法能达到；非功能面放宽到 Ra 6.3~12.5 省成本

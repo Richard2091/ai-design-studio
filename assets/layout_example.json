@@ -1,0 +1,15 @@
+{
+  "name": "奶茶店平面布置图",
+  "unit": "mm",
+  "room": {"w": 6000, "d": 4000, "wall": 120},
+  "door": {"wall": "south", "offset": 2500, "width": 1000},
+  "palette": {"floor": "#DDC1A1", "wall": "#F0E1D0", "wood": "#CD985D", "dark": "#7C6347", "top": "#F2E9DF"},
+  "furniture": [
+    {"name": "吧台", "type": "bar_counter", "x": 2000, "y": 3400, "w": 2000, "d": 600, "h": 1100, "dim": true},
+    {"name": "展示柜", "type": "display_cabinet", "x": 0, "y": 1200, "w": 450, "d": 1200, "h": 1300},
+    {"name": "桌1", "type": "table_square", "legs": "pedestal", "seats": 2, "x": 1300, "y": 1500, "w": 800, "d": 800},
+    {"name": "桌2", "type": "table_square", "legs": "pedestal", "seats": 2, "x": 2900, "y": 1500, "w": 800, "d": 800},
+    {"name": "桌3", "type": "table_square", "legs": "pedestal", "seats": 2, "x": 4500, "y": 1500, "w": 800, "d": 800},
+    {"name": "绿植", "type": "plant", "x": 5300, "y": 3300, "w": 600, "d": 600, "h": 1600}
+  ]
+}

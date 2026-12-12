@@ -1,0 +1,508 @@
+# 室内 / 小店铺平面布局规则包（数据，不写死在代码里）。格式说明见同目录 README.md。
+# 面向学员做的小店铺（奶茶店、咖啡店、服装店、书咖，几十平方米）平面布局 JSON（见 assets/layout_example.json）。
+# 键名与标准无关（aisle.* / door.* / accessible.* / seating.* / egress.* / counter.* …），检查器只按键取值。
+# 每个数值都有出处（sources 里的编号）；verified: false 的条目是"未找到确证 / 来源冲突 / 只有第三方转载"，待人核对。
+#
+# 重要：各条文有适用范围，小店铺常常不在其内——
+#   * JGJ 48-2014《商店建筑设计规范》1.0.2：不适用于建筑面积小于 100 m2 的单建或附属商店（店铺）；
+#     表 4.2.2 / 4.2.7 的通道宽度面向有柜台 / 自选营业厅，按条文照实收录，几十平方米的小店达不到是常态，检查结果应如实报告。
+#   * JGJ 64-2017《饮食建筑设计标准》适用于有就餐空间的饮食建筑（含小型：建筑面积 ≤150 m2 或座位数 ≤75），
+#     但正文没有规定桌距和通道宽度；本包的餐饮桌距 / 通道数值取自其条文说明 4.1.2 列出的设计参数（非强制正文）。
+#   * GB 50016-2014（2018 年版）与 GB 50763-2012 对公共建筑普遍适用，与面积无关。
+
+pack:
+  id: interior-layout
+  title: 室内 / 小店铺平面布局规则包（通道、门、无障碍、桌距）
+  kind: layout
+  version: 0.1.0
+  updated: "2026-12-12"
+  units: {length: mm, angle: deg}
+  note: >-
+    覆盖 JGJ 48-2014、JGJ 64-2017、GB 50763-2012、GB 50016-2014（2018 年版）、GB 50352-2019、GB 55031-2022 与家具厂商经验值。
+    场所类型键（by: venue）：retail = 商店（服装店、书店等零售营业厅），food = 餐饮 / 饮品（奶茶店、咖啡店、书咖的用餐区），
+    default = 用户没给场所类型时用。check: auto 由检查器自动查（从门口出发算到各家具跟前的最窄通道净宽）；
+    manual 需人工判断；planned 先收数值，将来自动查。所有长度单位 mm。
+
+# 检查容差：工程约定，不是标准数值。
+tolerances:
+  length: {value: 1, unit: mm, note: 长度比较容差（坐标取整误差），净宽与限值相差不超过 1 mm 视为相等}
+  grid: {value: 20, unit: mm, note: 通道分析的栅格边长（工程约定），决定量宽精度}
+
+sources:
+  S01: {title: "JGJ 48-2014 商店建筑设计规范（全文转载，表格为原书扫描图）", url: "https://www.yuanlin8.com/guifan/jianzhu/a287dec9.html", accessed: "2026-12-12", reliability: original_reprint}
+  S02: {title: "JGJ 48-2014 商店建筑设计规范 4.2 营业区（希赛网转载）", url: "https://www.educity.cn/xfgcs/1908801.html", accessed: "2026-12-12", reliability: original_reprint}
+  S03: {title: "JGJ 64-2017 饮食建筑设计标准（全文及条文说明转载，含表1.0.4-1、表4.1.2）", url: "https://www.yuanlin8.com/guifan/jianzhu/18b5b795.html", accessed: "2026-12-12", reliability: original_reprint}
+  S04: {title: "JGJ 64-2017 饮食建筑设计标准（另一转载页，正文 4.1/4.2 与条文说明 4.1.2）", url: "https://www.yuanlin8.com/guifan/jianzhu/6d08590d.html", accessed: "2026-12-12", reliability: original_reprint}
+  S05: {title: "GB 50763-2012 无障碍设计规范（搜狐转载全文）", url: "https://www.sohu.com/a/218327773_188910", accessed: "2026-12-12", reliability: original_reprint}
+  S06: {title: "GB 50763-2012 无障碍设计规范（awhouse 转载全文）", url: "https://www.awhouse.art/gb50763-2012", accessed: "2026-12-12", reliability: original_reprint}
+  S07: {title: "GB 50016-2014 建筑设计防火规范（2018 年版）全文 PDF（中国消防资源网排版，大连化物所安全网站转载）", url: "https://ylaqjdb.dicp.ac.cn/__local/B/50/27/DE69BE1DA05C0B3C39F030E7790_97E042CF_629214.pdf", accessed: "2026-12-12", reliability: original_reprint}
+  S08: {title: "GB 50352-2019 民用建筑设计统一标准 英文版预览（6.8.3、6.11.9）", url: "https://www.chinesestandard.net/PDF-EN/GB50352-2019EN-P25P-H21000H-665504.pdf", accessed: "2026-12-12", reliability: original_translation}
+  S09: {title: "北京市规划和自然资源标准化中心《标准摘录》2022 年第 3 期（含 GB 55031-2022 民用建筑通用规范）", url: "https://ghzrzyw.beijing.gov.cn/biaozhunguanli/bzzl/202209/P020220929592779805981.pdf", accessed: "2026-12-12", reliability: original_partial}
+  S10: {title: "Grand Rapids Chair Company: Things Designers Know - Restaurant Chair Height, Table and Chair Distance & More（家具厂商设计指南）", url: "https://grandrapidschair.com/inspiration/blog/things-designers-know-restaurant-chair-height-table-and-chair-distance-more/", accessed: "2026-12-12", reliability: vendor_guide}
+
+rules:
+  # ---------------- 自动检查：通道 ----------------
+  - id: aisle.main.min_width
+    title: 主通道最小净宽（门口到收银台 / 吧台前）
+    standard: JGJ 48-2014 / JGJ 64-2017 / GB 50763-2012
+    clause: "JGJ 48 表4.2.2；JGJ 64 4.1.2 条文说明；GB 50763 3.5.1 第1款"
+    requirement: 从门口到收银台、吧台等服务台前的主通道净宽不应小于所在场所类型的限值
+    by: venue
+    value: {retail: 2200, food: 1450, default: 1200}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S01, S02, S03, S05, S06]
+    note: >-
+      retail 2200：JGJ 48 表4.2.2"通道在柜台或货架与墙面或陈列窗之间"及"两个平行柜台或货架之间、每个长度小于 7.50m"均为 2.20m；
+      表注 1 通道内设陈列物时应增加陈列物宽度，注 2 无柜台营业厅可在表值基础上酌减、减小量不应大于 20%（即不低于 1760），注 3 菜市场宜再增加 20%。
+      适用范围：JGJ 48 1.0.2 不适用于建筑面积小于 100 m2 的单建或附属商店（店铺）——几十平方米小店不在强制范围内，此值照条文收录，
+      检查器报出不合规时应同时说明适用范围。
+      food 1450：JGJ 64-2017 正文没有通道 / 桌距条文；条文说明 4.1.2 列出确定每座面积时采用的参数"正面布置：桌边至桌边，仅就餐者通行时 1.45m"
+      （有服务员通行时 1.80m，有小车通行时 2.10m）。奶茶店、咖啡店多为顾客自取，取"仅就餐者通行"；有桌边服务时应按 1800 复核。
+      该值以桌边（不含椅子）为界，检查器若把椅子轮廓也当障碍物，会比条文更严。
+      default 1200：GB 50763 3.5.1 第1款"室内走道不应小于 1.20m"（人流较多或较集中的大型公共建筑宜不小于 1.80m），
+      对任何公共建筑都适用，作为场所类型未知时的下限。
+    next_step: 把挡在门口与收银台 / 吧台之间的桌椅、展示柜挪开或缩小，让这条路径上最窄处的净宽达到限值；放不下时减少一张桌子
+
+  - id: aisle.secondary.min_width
+    title: 次通道最小净宽（到座位、货架、展示柜前）
+    standard: JGJ 48-2014 / JGJ 64-2017 / GB 50763-2012
+    clause: "JGJ 48 表4.2.7；JGJ 64 4.1.2 条文说明；GB 50763 3.5.1 第3款"
+    requirement: 从主通道通到各座位、货架、展示柜跟前的次通道净宽不应小于所在场所类型的限值
+    by: venue
+    value: {retail: 1600, food: 900, default: 900}
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S01, S03, S05, S06]
+    note: >-
+      retail 1600：JGJ 48 表4.2.7 自选营业厅"通道在两个平行货架之间：靠墙货架长度不限，离墙货架长度小于 15m"不采用购物车 1.60m（采用购物车 1.80m），
+      是该表最小一档；其余档：每个货架长度小于 15m 为 2.20/2.40，15m~24m 为 2.80/3.00，与货架垂直的通道长度小于 15m 为 2.40/3.00、
+      不小于 15m 为 3.00/3.60，货架与出入闸位间 3.80/4.20（不用/用购物车）。同样受 JGJ 48 1.0.2"不适用于小于 100 m2 店铺"限制。
+      food 900：JGJ 64 条文说明 4.1.2"桌边至墙边，仅就餐者通行时 0.90m"，斜向布置"桌角至桌角，仅就餐者通行时 0.90m"
+      （桌角至墙边仅就餐者 0.70m，有服务员通行时桌边至墙边 1.35m）。
+      default 900：GB 50763 3.5.1 第3款 检票口、结算口轮椅通道不应小于 900mm，作为轮椅能通过的最低净宽。
+    next_step: 把座位、货架或展示柜之间的间距拉开到限值以上，或把靠得太近的一件家具移到别处
+
+  # ---------------- 自动检查：门 ----------------
+  - id: door.clear_width.min
+    title: 出入口（疏散门）最小净宽
+    standard: JGJ 48-2014 / GB 50016-2014（2018 年版）
+    clause: "JGJ 48 5.2.3；GB 50016 5.5.18、5.5.19"
+    requirement: 店铺出入口兼疏散门，其净宽不应小于所在场所类型的限值
+    by: venue
+    value: {retail: 1400, food: 900, default: 900}
+    check: auto
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S01, S07]
+    note: >-
+      retail 1400：JGJ 48 5.2.3"商店营业厅的疏散门应为平开门，且应向疏散方向开启，其净宽不应小于 1.40m，并不宜设置门槛"
+      （受 JGJ 48 1.0.2 限制，不适用于小于 100 m2 的店铺；GB 50016 5.5.19 对"人员密集的公共场所"疏散门也要求不小于 1.40m 且不设门槛）。
+      food / default 900：GB 50016 5.5.18"除本规范另有规定外，公共建筑内疏散门和安全出口的净宽度不应小于 0.90m"。
+      餐厅、饮品店若被当地消防认定为人员密集场所，应按 5.5.19 取 1400。
+      无障碍出入口另见 door.accessible.clear_width（平开门不小于 800）。
+      另：GB 55037-2022《建筑防火通用规范》7.1.4 据二手引用对疏散出口门、首层疏散外门有净宽要求，本次未打开原文，未收录数值，待核。
+    next_step: 把门洞改宽到限值以上（例：商店营业厅门净宽不小于 1400），门扇用向外开的平开门
+
+  # ---------------- 自动检查：无障碍 ----------------
+  - id: accessible.route.min_width
+    title: 无障碍通道最小净宽（室内走道）
+    standard: GB 50763-2012
+    clause: "3.5.1 第1款"
+    requirement: 无障碍通道的室内走道宽度不应小于 1.20m；人流较多或较集中的大型公共建筑的室内走道宽度不宜小于 1.80m
+    value: 1200
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+    note: >-
+      GB 50763 8.8.2 第2款：商业服务建筑中"公众通行的室内走道应为无障碍通道"（8.8.1 适用范围含餐饮建筑等商业建筑）。
+      本规则检查从门口到收银台 / 吧台前至少有一条净宽不小于 1200 的通路。
+    next_step: 保证从门口到收银台 / 吧台前至少有一条不小于 1200 宽的无台阶通路，挪开挡路的桌椅或绿植
+
+  - id: accessible.turning.diameter
+    title: 轮椅回转空间直径
+    standard: GB 50763-2012
+    clause: "2.0.7；3.5.3 第4款；3.15.3"
+    requirement: 门扇内外应留有直径不小于 1.50m 的轮椅回转空间；低位服务设施前应有回转直径不小于 1.50m 的轮椅回转空间
+    value: 1500
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+    note: >-
+      2.0.7 轮椅回转空间：为方便乘轮椅者旋转以改变方向而设置的空间。检查位置建议：门内侧、收银台 / 吧台前各放得下一个直径 1500 的圆。
+    next_step: 在门内侧和收银台前各留出一块直径 1500 的空地（不放桌椅、展架）
+
+  # ---------------- 自动检查：桌距 ----------------
+  - id: seating.table_spacing.min
+    title: 餐桌之间最小净距（桌边到桌边）
+    standard: JGJ 64-2017
+    clause: "4.1.2 条文说明 第2款"
+    requirement: 正面布置时，桌边至桌边的净距（仅就餐者通行）不小于 1.45m
+    value: 1450
+    table:
+      frontal: {edge_to_edge_diners: 1450, edge_to_edge_service: 1800, edge_to_edge_cart: 2100,
+                edge_to_wall_diners: 900, edge_to_wall_service: 1350}
+      diagonal: {corner_to_corner_diners: 900, corner_to_corner_service: 1300, corner_to_corner_cart: 1500,
+                 corner_to_wall_diners: 700, corner_to_wall_service: 1100}
+      booth_to_diagonal_corner: {diners: 900, service: 1300, cart: 1500}
+    check: auto
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S03, S04]
+    note: >-
+      数值来自 JGJ 64-2017 条文说明 4.1.2"桌间距离与厅内道路宽度"，是编制每座面积指标时采用的设计参数，不是正文强制要求；
+      正文 4.1.2 只规定每座最小使用面积（见 seating.area_per_seat）。value 取正面布置、仅就餐者通行（奶茶店 / 咖啡店最常见）；
+      有服务员送餐取 1800，有推车取 2100，斜向布置见 table.diagonal。量法是桌边到桌边，椅子在两桌之间。
+    next_step: 把两张桌子拉开到桌边净距不小于 1450（有服务员送餐时 1800），放不下就减一张桌或改靠墙卡座
+
+  # ---------------- 适用范围与规模（人工） ----------------
+  - id: scope.venue_scale
+    title: 场所规模与条文适用范围
+    standard: JGJ 48-2014 / JGJ 64-2017
+    clause: "JGJ 48 1.0.2、表1.0.4；JGJ 64 1.0.2、1.0.3、表1.0.4-1"
+    requirement: 判断店铺属于哪类场所、哪种规模，再决定哪些条文是强制适用、哪些只是参考
+    value:
+      retail: {not_applicable_below_m2: 100, small_lt_m2: 5000, medium_m2: [5000, 20000], large_gt_m2: 20000}
+      food: {small_max_m2: 150, small_max_seats: 75, medium_m2: [150, 500], medium_seats: [75, 250], large_m2: [500, 3000], large_seats: [250, 1000]}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01, S03, S04]
+    note: >-
+      JGJ 48 1.0.2：不适用于建筑面积小于 100 m2 的单建或附属商店（店铺）；表1.0.4 小型 <5000 m2、中型 5000~20000 m2、大型 >20000 m2（总建筑面积）。
+      JGJ 64 1.0.3 饮食建筑分餐馆、快餐店、饮品店、食堂四类；表1.0.4-1 餐馆、快餐店、饮品店：小型 面积 ≤150 m2 或座位数 ≤75，
+      中型 150<面积≤500 或 75<座位数≤250，大型 500<面积≤3000 或 250<座位数≤1000，特大型 面积>3000 或座位数>1000（面积单位 m2，不是 mm）。
+
+  # ---------------- 商店通道全表（先收数值） ----------------
+  - id: aisle.retail.counter_table
+    title: 商店营业厅内通道最小净宽全表（有柜台）
+    standard: JGJ 48-2014
+    clause: "4.2.2、表4.2.2"
+    requirement: 营业厅内通道的最小净宽度应符合表4.2.2（按柜台 / 货架长度分档）
+    value:
+      counter_to_wall_or_window: 2200
+      between_parallel: {both_lt_7500: 2200, one_lt_7500_other_7500_15000: 3000, both_7500_15000: 3700, both_gt_15000: 4000,
+                         stair_at_one_end: "上下两个梯段宽度之和再加 1000"}
+      counter_edge_to_open_stair_nearest_step: "4000，并不小于楼梯间净宽度"
+      notes: {display_in_aisle: "加上陈列物宽度", no_counter_hall_reduction_max: 0.20, market_increase: 0.20}
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S01, S02]
+    note: 适用于建筑面积不小于 100 m2 的商店营业厅（JGJ 48 1.0.2）；柜台长度需从布局 JSON 读出后才能自动分档
+    next_step: 按两侧柜台 / 货架长度查表加宽通道
+
+  - id: aisle.retail.self_service_table
+    title: 自选营业厅内通道最小净宽全表
+    standard: JGJ 48-2014
+    clause: "4.2.7、表4.2.7"
+    requirement: 自选营业厅内通道最小净宽度应符合表4.2.7，并应按设计容纳人数对兼作疏散的通道宽度进行复核
+    value:
+      no_cart:
+        between_shelves: {wall_shelf_any_free_shelf_lt_15000: 1600, each_lt_15000: 2200, each_15000_24000: 2800}
+        perpendicular: {length_lt_15000: 2400, length_ge_15000: 3000}
+        shelf_to_gate: 3800
+      with_cart:
+        between_shelves: {wall_shelf_any_free_shelf_lt_15000: 1800, each_lt_15000: 2400, each_15000_24000: 3000}
+        perpendicular: {length_lt_15000: 3000, length_ge_15000: 3600}
+        shelf_to_gate: 4200
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S01]
+    note: >-
+      条文说明 4.2.7：货架宽度一般为 0.40m；通道宽度按每顾客取货活动需 0.60m~0.70m 和中间通行每股 0.70m（用购物车时 0.80m）的总数确定。
+      适用于不小于 100 m2 的商店；服装店、书店开架区可参照。
+
+  # ---------------- 疏散（先收数值 / 人工） ----------------
+  - id: egress.distance.max
+    title: 室内任一点到疏散门的最大直线距离
+    standard: GB 50016-2014（2018 年版）
+    clause: "5.5.17 第3款、第4款，表5.5.17"
+    requirement: 房间内任一点至疏散门的直线距离不应大于表5.5.17 袋形走道两侧或尽端的疏散门数值；疏散门不少于 2 个的营业厅、餐厅等，室内任一点至最近疏散门不应大于 30m
+    value: {room_single_door_grade12: 22000, room_single_door_grade3: 20000, room_single_door_grade4: 15000, hall_two_exits_grade12: 30000, sprinkler_increase: 0.25}
+    check: planned
+    severity: error
+    basis: standard
+    verified: true
+    sources: [S07]
+    note: >-
+      room_single_door_*：表5.5.17"其他建筑 单、多层 位于袋形走道两侧或尽端的疏散门"一、二级 22m / 三级 20m / 四级 15m（5.5.17 第3款引用此列）。
+      hall_two_exits：5.5.17 第4款，一、二级耐火等级、疏散门或安全出口不少于 2 个的观众厅、展览厅、多功能厅、餐厅、营业厅等；
+      全部设自动喷水灭火系统时可增加 25%。几十平方米的小店对角线一般不超过 15m，通常自然满足。
+
+  - id: egress.single_exit
+    title: 只设一个出入口的条件
+    standard: GB 50016-2014（2018 年版）
+    clause: "5.5.8 第1款；5.5.15 第1款、第2款"
+    requirement: 设 1 个安全出口的公共建筑应为建筑面积不大于 200 m2 且人数不超过 50 人的单层公共建筑或多层公共建筑的首层；房间设 1 个疏散门的条件见 5.5.15
+    value: {building_max_area_m2: 200, building_max_people: 50, room_between_exits_max_area_m2: 120, room_dead_end_max_area_m2: 50, room_dead_end_min_door: 900}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S07]
+    note: >-
+      5.5.8 第1款（除托儿所、幼儿园外）；5.5.15 第1款 位于两个安全出口之间或袋形走道两侧的房间，其他建筑或场所面积不大于 120 m2 可设 1 个疏散门；
+      第2款 位于走道尽端的房间，面积小于 50 m2 且疏散门净宽不小于 0.90m（或房间内任一点至疏散门不大于 15m、面积不大于 200 m2 且疏散门净宽不小于 1.40m）。
+      面积单位 m2。
+
+  - id: egress.occupant_load
+    title: 商店疏散人数与疏散宽度
+    standard: GB 50016-2014（2018 年版）
+    clause: "5.5.21 第1款、第7款，表5.5.21-1、表5.5.21-2"
+    requirement: 商店疏散人数按营业厅建筑面积乘以人员密度计算；疏散门等总净宽按每 100 人最小疏散净宽度计算
+    value:
+      retail_density_per_m2: {B2: 0.56, B1: 0.60, F1_F2: [0.43, 0.60], F3: [0.39, 0.54], F4_up: [0.30, 0.42]}
+      width_m_per_100_people_above_ground: {floors_1_2: {grade12: 0.65, grade3: 0.75, grade4: 1.00}, floor_3: {grade12: 0.75, grade3: 1.00}, floors_ge_4: {grade12: 1.00, grade3: 1.25}}
+    check: planned
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S07]
+    note: 人员密度单位 人/m2，宽度单位 m/百人（与本包 mm 不同，使用时换算）；建材、家具、灯饰展示可按密度的 30% 计；有固定座位的场所按座位数的 1.1 倍
+
+  - id: egress.corridor.min_width
+    title: 疏散走道 / 公共走廊最小净宽（店铺外部走廊）
+    standard: GB 50016-2014（2018 年版） / GB 55031-2022
+    clause: "GB 50016 5.5.18；GB 55031 5.3.12"
+    requirement: 公共建筑疏散走道净宽不应小于 1.10m；除住宅外民用建筑的公共走廊净宽不应小于 1.30m
+    value: {evacuation_corridor: 1100, public_corridor: 1300}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S07, S09]
+    note: 针对店铺门外的建筑走廊（如商场内街、写字楼底商走廊），不是店内家具之间的通道；店内通道见 aisle.*
+
+  - id: door.swing_and_type
+    title: 疏散门开启方式与门型
+    standard: JGJ 48-2014 / GB 50352-2019 / GB 50016-2014（2018 年版）
+    clause: "JGJ 48 5.2.3；GB 50352 6.11.9 第4、5款；GB 50016 5.5.19"
+    requirement: 商店营业厅疏散门应为平开门并向疏散方向开启，不宜设门槛；推拉门、旋转门、电动门、卷帘门、吊门、折叠门不应作为疏散门；门扇开足时不应影响走道疏散宽度；人员密集场所疏散门紧靠门口内外各 1.40m 内不应设踏步
+    value: {swing: outward, sliding_as_egress: false, no_step_zone_each_side: 1400}
+    check: manual
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S01, S07, S08]
+    note: GB 50352 6.11.9 依据英文版预览核对；no_step_zone_each_side 出自 GB 50016 5.5.19，仅适用于人员密集的公共场所
+
+  # ---------------- 无障碍（先收数值） ----------------
+  - id: door.accessible.clear_width
+    title: 无障碍门净宽与门边空间
+    standard: GB 50763-2012
+    clause: "3.5.3 第2、3、5、7款"
+    requirement: 自动门开启后通行净宽不应小于 1.00m；平开门、推拉门、折叠门开启后通行净宽不应小于 800mm，有条件时不宜小于 900mm；单扇门把手一侧墙面宽度不应小于 400mm；门槛高度及门内外高差不应大于 15mm
+    value: {automatic: 1000, swing_min: 800, swing_preferred: 900, handle_side_wall: 400, threshold_max: 15}
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+    note: GB 50763 8.8.2 第1款：商业服务建筑至少应有 1 处无障碍出入口，且宜位于主要出入口处
+
+  - id: accessible.checkout_lane
+    title: 结算口轮椅通道净宽
+    standard: GB 50763-2012
+    clause: "3.5.1 第3款"
+    requirement: 检票口、结算口轮椅通道不应小于 900mm
+    value: 900
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+
+  - id: accessible.low_counter
+    title: 低位服务设施（低位收银台 / 点单台）
+    standard: GB 50763-2012
+    clause: "3.15.1~3.15.3"
+    requirement: 低位服务设施上表面距地面高度宜为 700mm~850mm，下部宜至少留出宽 750mm、高 650mm、深 450mm 供乘轮椅者膝部和足尖部的移动空间，前方应有回转直径不小于 1.50m 的轮椅回转空间
+    value: {top_height: [700, 850], knee_width_min: 750, knee_height_min: 650, knee_depth_min: 450, turning_diameter: 1500}
+    check: planned
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+    note: 3.15.1 适用于问询台、服务窗口、各类业务台等；小店可在收银台 / 吧台一端做一段低位台面
+    next_step: 在收银台或吧台一端做一段 700~850 高、下部留容膝空间的低位台面
+
+  - id: accessible.dining_seats
+    title: 公共餐厅轮椅用活动座椅比例
+    standard: GB 50763-2012
+    clause: "8.7.2 第6款"
+    requirement: 公共餐厅应提供总用餐数 2% 的活动座椅，供乘轮椅者使用
+    value: {movable_seat_ratio: 0.02}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S05, S06]
+    note: 原文位于 8.7 文化建筑一节，对独立餐饮店不是直接条文，仅作参考
+
+  # ---------------- 座位与家具（先收数值） ----------------
+  - id: seating.area_per_seat
+    title: 用餐区域每座最小使用面积
+    standard: JGJ 64-2017
+    clause: "4.1.2、表4.1.2"
+    requirement: 用餐区域每座最小使用面积宜符合表4.1.2
+    value: {restaurant: 1.3, fast_food: 1.0, drink_shop: 1.5, canteen: 1.0}
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S03]
+    note: 单位 m2/座（不是 mm）；表注 快餐店可根据实际需要适当减少。奶茶店、咖啡店、书咖按饮品店 1.5 m2/座：用餐区面积 ÷ 座位数应不小于 1.5
+    next_step: 座位太密时减少座位，或把用餐区扩大到 座位数 × 1.5 m2
+
+  - id: furniture.dining_sizes
+    title: 常用餐桌 / 卡座尺寸（编制参数）
+    standard: JGJ 64-2017
+    clause: "4.1.2 条文说明 第1款"
+    requirement: 条文说明给出编制每座面积时采用的厅内家具尺寸
+    value:
+      square_4_restaurant: [850, 850]
+      square_4_fast_food: [750, 750]
+      hotpot_4: {w: [800, 900], d: 1200}
+      long_6_chinese_or_drink: [800, 1500]
+      long_6_western: [900, 1600]
+      booth_4_western: [1500, 1800]
+      booth_4_drink_shop: [1200, 1600]
+      round_8_diameter: 1300
+      round_10_diameter: 1500
+      round_12_diameter: 1800
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S03, S04]
+    note: 条文说明参数，非强制；学员布局中桌子尺寸明显偏离时提示
+
+  - id: seating.furniture_heights
+    title: 桌椅、吧台高度与每座宽度（厂商经验值）
+    standard: 厂商设计指南（Grand Rapids Chair）
+    clause: "Things Designers Know: Restaurant Chair Height, Table and Chair Distance"
+    requirement: 餐桌高 30 英寸，餐椅座高 18 英寸；吧台 / 吧桌高 42 英寸配 30 英寸吧凳；高桌（counter）36 英寸配 24 英寸凳；座面到桌面下沿留 10~12 英寸；每人桌边宽 24 英寸（正餐 30 英寸）
+    value:
+      dining_table_height: 762
+      dining_chair_seat_height: 457
+      bar_height: 1067
+      bar_stool_seat_height: 762
+      counter_height: 914
+      counter_stool_seat_height: 610
+      seat_to_underside: [254, 305]
+      width_per_person: 610
+      width_per_person_fine_dining: 762
+    check: planned
+    severity: info
+    basis: practice
+    verified: true
+    sources: [S10]
+    note: >-
+      原页为英寸，按 1 in = 25.4 mm 换算取整（30→762、18→457、42→1067、36→914、24→610、10~12→254~305）。
+      美国家具厂商经验，国内吧台常做 1000~1100、收银台常做 900~1050 的说法本次只在博客 / 搜索摘要看到，未找到正式教材原页，不收录。
+      GB/T 3326-2016《家具 桌、椅、凳类主要尺寸》有桌面高、座高、桌椅高差要求，本次只打开到英文预览（未含这些数值），待核。
+
+  - id: counter.depth_and_staff_aisle
+    title: 柜台 / 吧台深度与柜内工作通道
+    standard: 工程经验（未找到确证）
+    clause: "-"
+    requirement: 柜台、吧台台面深度与吧台内员工工作通道宽度应满足操作需要
+    value: {shelf_depth: 400, counter_depth: null, staff_aisle: null}
+    check: planned
+    severity: info
+    basis: practice
+    verified: false
+    sources: [S01]
+    note: >-
+      shelf_depth 400：JGJ 48 条文说明 4.2.7"货架宽度一般为 0.40m"（条文说明的描述性数据）。
+      柜台 / 吧台深度（常见说法约 600）和柜内员工通道（常见说法约 800~1000）本次没有找到教材、资料集或厂商指南原页，留 null 待核；
+      《建筑设计资料集》（第三版）商业、餐饮分册是首选核对来源。
+
+  - id: retail.checkout_count
+    title: 自选营业厅收款台数量
+    standard: JGJ 48-2014
+    clause: "4.2.5 第3款；4.2.6"
+    requirement: 应根据营业厅内可容纳顾客人数，在出厅处按每 100 人设收款台 1 个（含 0.60m 宽顾客通过口）；自选营业厅面积可按每位顾客 1.35 m2 计，用购物车时 1.70 m2/人
+    value: {people_per_checkout: 100, checkout_pass_width: 600, area_per_customer_m2: 1.35, area_per_customer_cart_m2: 1.70}
+    check: planned
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01]
+    note: 条文说明：收款台和 0.60m 宽单股顾客通道 1 个占 3.30 m2。小店一般一个收银台即可，此条用于核对收银口通过宽度 600
+
+  - id: retail.shop_counter_setback
+    title: 商场内店铺柜台后退公共通道
+    standard: JGJ 48-2014
+    clause: "4.2.9 第2款"
+    requirement: 大型和中型商店建筑内连续排列的商铺，面向公共通道营业的柜台前沿应后退至距通道边线不小于 0.50m 的位置
+    value: 500
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01]
+    note: 只对开在大中型商场里、柜台直接面向商场公共通道的店铺适用
+
+  # ---------------- 人体尺度（参考） ----------------
+  - id: human.flow_width
+    title: 每股人流宽度（通道宽度推算依据）
+    standard: GB 50352-2019 / JGJ 48-2014
+    clause: "GB 50352 6.8.3；JGJ 48 4.2.2、4.2.7 条文说明"
+    requirement: 每股人流宽度按 0.55m+(0~0.15)m 计（GB 50352，用于楼梯梯段）；商店通道按顾客靠柜活动 0.40m~0.60m 加每股人流（成人 0.70m、儿童 0.50m）确定
+    value: {stream_gb50352: [550, 700], stream_adult_jgj48: 700, stream_child_jgj48: 500, at_counter: [400, 600], picking: [600, 700], stream_with_cart: 800}
+    check: manual
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01, S08]
+    note: >-
+      用于解释为什么通道要这么宽（例：两侧取货 0.6 + 往返两股 0.7×2 ≈ 2.0~2.2m），不单独判定。
+      GB/T 10000-2023《中国成年人人体尺寸》本次未找到可读原文，肩宽等人体百分位数值未收录。
+
+  # ---------------- 室内净高 / 照明（先收数值） ----------------
+  - id: room.clear_height.min
+    title: 营业厅 / 用餐区室内净高
+    standard: JGJ 48-2014 / JGJ 64-2017 / GB 55031-2022
+    clause: "JGJ 48 表4.2.3；JGJ 64 4.2.1；GB 55031 3.2.7"
+    requirement: 商店营业厅最小净高按通风方式确定；用餐区域不宜低于 2.6m，设集中空调时不应低于 2.4m；有人员正常活动的场所最低处净高不应小于 2.00m
+    value:
+      retail: {natural_single_side: 3200, natural_front_open: 3200, natural_front_back: 3500, mech_plus_natural: 3500, air_conditioned: 3000, local_min: 2400}
+      food: {preferred: 2600, air_conditioned_min: 2400, mezzanine_min: 2400}
+      any_min: 2000
+    check: planned
+    severity: warning
+    basis: standard
+    verified: true
+    sources: [S01, S03, S04, S09]
+    note: >-
+      JGJ 48 表4.2.3 另给最大进深与净高比（单面开窗 2:1、前面敞开 2.5:1、前后开窗 4:1、机械排风与自然通风结合 5:1）；
+      设空调且面积不超过 50 m2 的房间或宽度不超过 3m 的局部空间可减但不应小于 2.40m。布局 JSON 目前无层高字段，待接入。
+
+  - id: lighting.vertical_illuminance
+    title: 营业厅垂直照度
+    standard: JGJ 48-2014
+    clause: "7.3.3~7.3.5"
+    requirement: 一般照明应符合 GB 50034；营业厅一般区域垂直照度不宜低于 50lx，柜台区垂直照度宜为 100lx~150lx；商品展示区一般垂直照度不宜低于 150lx，橱窗照度宜为营业厅照度 2~4 倍（大中型百货商场）
+    value: {general_vertical_lx_min: 50, counter_vertical_lx: [100, 150], display_vertical_lx_min: 150, window_ratio: [2, 4]}
+    check: planned
+    severity: info
+    basis: standard
+    verified: true
+    sources: [S01]
+    note: 单位 lx。水平照度标准值在 GB 50034-2013《建筑照明设计标准》，本次未打开原文，未收录；无天然采光时宜将设计照度提高一级（7.3.3）
