@@ -108,6 +108,22 @@ def cmd_preview(a, ev: Evidence):
     return None
 
 
+def cmd_unfold(a, ev: Evidence):
+    from .sheetmetal import unfold_chain
+    try:
+        segs = [float(x) for x in a.segments.split(",") if x.strip()]
+        angs = [float(x) for x in a.angles.split(",") if x.strip()] if a.angles else []
+        rads = [float(x) for x in a.radii.split(",") if x.strip()] if a.radii else []
+    except ValueError as e:
+        raise InputError(f"数字列表格式不对：{e}", "用逗号分隔数字，如 --segments 30,80,30 --angles 90,90 --radii 1.5,1.5") from e
+    if len(rads) == 1 and len(angs) > 1:
+        rads = rads * len(angs)
+    if len(angs) != len(rads):
+        raise InputError(f"折弯角度数（{len(angs)}）与内半径数（{len(rads)}）不一致", "每道折弯给一个内半径，或只给一个共用内半径")
+    bends = [{"id": f"B{i}", "angle": ang, "inner_radius": rad} for i, (ang, rad) in enumerate(zip(angs, rads), 1)]
+    return unfold_chain(a.thickness, segs, bends, pack=a.pack, k_override=a.k, dimension_mode=a.mode, ev=ev)
+
+
 def cmd_hash(a, ev: Evidence):
     p = Path(a.file)  # 任何格式都能算指纹（DWG 也行），只确认文件存在
     if not p.is_file():
@@ -171,12 +187,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     common(p)
 
+    p = sub.add_parser("unfold", help="钣金展开计算：按规则包查 K 因子，算 BA/BD/展开总长与折弯线")
+    p.add_argument("--thickness", type=float, required=True, help="板厚（mm）")
+    p.add_argument("--segments", required=True, help="各边长度，逗号分隔（mm），如 30,80,30")
+    p.add_argument("--angles", default="", help="各道折弯角度，逗号分隔（°），正向上负向下，如 90,90")
+    p.add_argument("--radii", default="", help="各道折弯内半径，逗号分隔（mm），可只写一个共用值")
+    p.add_argument("--k", type=float, default=None, help="显式指定 K 因子（不传则按规则包 bend.k_factor 查表）")
+    p.add_argument("--mode", choices=["outside", "tangent"], default="outside", help="segments 口径：outside 外形尺寸 / tangent 直边净长")
+    p.add_argument("--pack", default="sheet-metal", help="钣金规则包名或 yaml 路径，默认 sheet-metal")
+    common(p)
+
     sub.add_parser("check-drawing", help="制图合规检查（转给 cadkit/drawing_check.py）", add_help=False)
     return ap
 
 
 TOOLS = {"inspect": (lambda a: f"measure.{a.what}", cmd_inspect), "mesh-check": (lambda a: "measure.mesh_check", cmd_mesh_check),
-         "preview": (lambda a: f"preview.{a.kind}", cmd_preview), "hash": (lambda a: "io.hash", cmd_hash)}
+         "preview": (lambda a: f"preview.{a.kind}", cmd_preview), "hash": (lambda a: "io.hash", cmd_hash),
+         "unfold": (lambda a: "sheetmetal.unfold", cmd_unfold)}
 
 
 def main(argv: list[str] | None = None) -> int:

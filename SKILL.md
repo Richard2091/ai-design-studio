@@ -12,13 +12,13 @@ description: 帮零基础用户把想法做成能交付的 CAD 成品：设计�
 | 用户给的输入 | 想要的结果 | 读哪份（`references/`） | 主要工具 / 规则包 |
 |---|---|---|---|
 | 一句话想法：塑胶外壳（音箱、遥控器、小家电） | 设计、出图、检查、渲染 | `plastic-part.md`，出图再读 `drawing.md`，渲染读 `showcase-render.md` | `check` wall/draft/radius/holes/molding；`injection-molding` |
-| 一句话想法：钣金件（机箱盖、支架、折弯件） | 设计、出图、检查 | `sheet-metal.md` + `drawing.md` | `check` sheet-metal；`sheet-metal` |
+| 一句话想法：钣金件（机箱盖、支架、折弯件） | 设计、出图、检查 | `sheet-metal.md` + `drawing.md` | `sheetmetal` / `unfold`、`check` sheet-metal；`sheet-metal` |
 | 一句话想法：轴、板、法兰、机加工支架 | 设计、出图、检查 | `machined-part.md` + `drawing.md` | `check` radius/holes；`cnc-machining` |
 | 一句话想法：能打印的小物件 | 设计、打印检查、渲染 | `print-part.md`，渲染读 `showcase-render.md` | `check` print；`additive-print` |
 | 草图 / 照片 / AI 概念图 | 先定样子，再按上面对应品类做 | `reference-image.md`（图只定样子，不定大小） | `gen_image.py` |
 | STEP 零件 | 出国标工程图、测量、和工程师图纸对比 | `step-drawing.md` + `drawing.md` | `inspect`、`cadkit.drawing`；`gb-drawing` |
 | STEP 零件 | 工艺检查（壁厚、拔模、倒扣、孔距……） | 对应品类说明书（塑胶 / 钣金 / 机加工） | `check ...`，规则包按品类选 |
-| DXF 图纸 | 合规检查（图框、字体、图线、尺寸） | `drawing.md`「合规检查」一节 | `check-drawing`；`gb-drawing` |
+| DXF 图纸 | 合规检查（图框、字体、图线、尺寸） | `drawing.md`「合规检查」一节 | `check-drawing`；`gb-drawing` / `iso-drawing` |
 | DXF 图纸 | 看图、网页预览 | `drawing.md` | `preview 2d` |
 | STL / 网格 | 体检、打印检查、预览、渲染 | `print-part.md`、`showcase-render.md` | `mesh-check`、`check print`、`preview 3d` |
 | 布局数据（店铺、房间、展位） | 平面图、通道检查 | `reference-image.md` → `floor-plan.md` | `check aisles`；`interior-layout` |
@@ -47,17 +47,23 @@ description: 帮零基础用户把想法做成能交付的 CAD 成品：设计�
 | `measure` | 只量不判断：特征总览、面清单、任意剖面、射线测壁厚腔深、斜孔角度；可写进证据 |
 | `preview` | 离线单文件网页预览（3D 可旋转、2D 可缩放），双击即开 |
 | `check` | 按规则包查几何：壁厚、拔模与倒扣、内外圆角、孔与螺丝柱、塑胶特征清单、钣金清单、打印可行性、间隙与干涉、布局通道 |
-| `drawing` | 画工程图的"笔"：视图、剖视、局部放大、尺寸、引出、明细栏、标题栏，保存时反读核对并出 PDF / DXF / PNG / 网页 |
-| `drawing_check` | 按制图规则包检查 DXF 合规，问题带规则 id 和条款 |
+| `sheetmetal` | 钣金展开与 K 因子工具：从规则包查 K 因子，计算 BA/BD/OSSB 与多折弯展开总长，生成成型 3D、展开 2D 轮廓、折弯线和工艺检查清单，输出证据 JSON |
+| `drawing` | 画工程图的"笔"：视图、剖视、局部放大、尺寸、引出、明细栏、GB/ISO 7200 标题栏与更改栏，保存时反读核对并出 PDF / DXF / PNG / 网页 |
+| `drawing_check` | 按制图规则包（GB / ISO）检查 DXF 合规，问题带规则 id 和条款 |
 | `standards` | 读取并校验规则包 |
 | `evidence` | 统一证据 JSON（四类依据、问题清单、产出文件指纹） |
 | `errors` | 三类报错与退出码 |
 
-命令行：`inspect summary|faces|section|ray`、`mesh-check`、`preview 3d|2d`、`hash`、`check-drawing`；工艺检查用 `python scripts/cadkit/check.py <wall|draft|radius|holes|molding|sheet-metal|print|clearance|interference|aisles> <模型> --pack <规则包> --json 证据.json`。
+命令行：`inspect summary|faces|section|ray`、`mesh-check`、`preview 3d|2d`、`hash`、`check-drawing`、`unfold`；工艺检查用 `python scripts/cadkit/check.py <wall|draft|radius|holes|molding|sheet-metal|print|clearance|interference|aisles> <模型> --pack <规则包> --json 证据.json`。
 
 ## 规则包（`standards/`，格式见 `standards/README.md`）
 
-`gb-drawing`（国标制图）· `injection-molding`（注塑）· `sheet-metal`（钣金）· `cnc-machining`（机加工）· `additive-print`（3D 打印）· `interior-layout`（室内布局通道）。
+`gb-drawing`（国标制图）· `iso-drawing`（ISO 制图）· `injection-molding`（注塑）· `sheet-metal`（钣金）· `cnc-machining`（机加工）· `additive-print`（3D 打印）· `interior-layout`（室内布局通道）。核对清单见 `standards/VERIFICATION_AUDIT.md`。
+
+## 示范案例（`assets/examples/`）
+
+- 钣金件：`assets/examples/sheet_metal_bracket_example.py`（U 形安装支架，含成型/展开 STEP、工艺检查、GB A3 工程图与展开图）
+- 机加工轴：`assets/examples/machined_shaft_example.py`（阶梯传动轴，含键槽、退刀槽、基准与跳动、局部剖视、GB A3 工程图）
 
 ## 开始前
 
@@ -67,10 +73,10 @@ description: 帮零基础用户把想法做成能交付的 CAD 成品：设计�
 
 ## 后续补充（尚未做，遇到时如实告诉用户"暂不支持"并走说明书里的替代做法）
 
-- 钣金展开 / K 因子建模工具（现阶段用 build123d 自建，按规则包算折弯）
-- ISO 切换的剩余问题：规则包 iso-drawing 已有（数值多为 verified: false 待核原文）；出图工具标题栏版式仍是 GB 排版、图线组 / 对中符号等键名里还带 gb 字样（见 references/drawing.md「切换 ISO」）
-- 钣金件、轴类的完整示范案例
-- 一键回归覆盖全部领域案例（目前只覆盖工具层、合规检查、规则包格式）
-- 规则包中 `verified: false` 的条目待核标准原文
+- 规则包中 `verified: false` 的条目需对照正式标准原文逐条核对（当前盘点与公开预览交叉核对见 `standards/VERIFICATION_AUDIT.md`）
+- 通用公差 GB/T 1804 / ISO 2768 的一般公差等级目前写入技术要求（待确认），不自动反向反推未注公差
+- ISO 7200 必需栏按公开资料是 8 项（多出编制、批准、文件类型），`iso-drawing.yaml` 的 `title_block.fields` 仍按 5 项检查，ISO 版式也还没有"文件类型"栏
+- ISO 图幅分区：规则包分区长度定死 50 mm，A3 图框 390 mm 除不尽，出图工具会退回 2×2 分区，需改成取最接近 50 的偶数分区
+- 示范案例待改：阶梯轴退刀槽应写"2×Ø18"（槽宽×直径），基准 A 应与轴颈尺寸线对齐表示轴线，Ø30 应在主视图标注；钣金展开图的孔缺定位尺寸
 
 遇到报错先查 `references/pitfalls.md`（全是实测踩过的坑）。

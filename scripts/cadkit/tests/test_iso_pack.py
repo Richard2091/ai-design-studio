@@ -54,3 +54,26 @@ def test_draw_and_check(tmp_path_factory, standard):
     assert [i for i in d["issues"] if i["level"] == "error"] == []
     if standard == "iso-drawing":  # 确认确实用了 ISO 值：图框左边 20、其余 10
         assert "留装订边" in cj["details"]["frame_mode"]
+
+
+def test_iso7200_layout_changes_and_third_angle(tmp_path):
+    """验证 ISO 7200 版式尺寸（180×36）、标题栏上方更改记录表与第三角投影切换均 0 error。"""
+    from build123d import Box, Cylinder, Pos
+    part = Box(60, 40, 20) - Pos(0, 0, 0) * Cylinder(8, 20)
+    changes = [{"标记": "A", "年月日": "2026.12.12", "更改文件号": "ECN-001", "签名": "AI"}]
+    dw = Drawing(
+        "ISO测试块", tmp_path, standard="iso-drawing", projection="third_angle",
+        changes=changes, 图号="ISO-01", 材料="AL5052", 设计="AI 出图", 批准="待确认", 单位="示例公司",
+    )
+    pg = dw.page()
+    F = pg.view(part, "front", (110, 190), 2)
+    F.dim((-30, 0, -10), (30, 0, -10), offset=-12, expect=60, src="测试 L")
+    F.dim((30, 0, -10), (30, 0, 10), offset=12, expect=20, src="测试 H")
+    dw.save(pdf=False)
+    cj = json.loads((tmp_path / "合规检查.json").read_text(encoding="utf-8"))
+    errors = [i for i in cj["issues"] if i["level"] == "error"]
+    assert errors == [], errors
+    tb = cj["details"]["title_block"]
+    assert tb is not None
+    assert abs((tb[2] - tb[0]) - 180.0) <= 0.5
+    assert abs((tb[3] - tb[1]) - 36.0) <= 0.5

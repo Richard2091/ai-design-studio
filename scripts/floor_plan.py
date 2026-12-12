@@ -171,7 +171,8 @@ def review(lay: dict, dxf_path: Path) -> list[list[str]]:
         add(f"{f['name']}尺寸(mm)", want, got)
     chairs = [f for f in items if f.get("parent")]
     if chairs:
-        add("自动配椅", f"{len(chairs)} 把", f"{len(list(msp.query('LINE[layer=="家具细节"]')))} 把")
+        chair_q = 'LINE[layer=="家具细节"]'
+        add("自动配椅", f"{len(chairs)} 把", f"{len(list(msp.query(chair_q)))} 把")
 
     # 家具必须在房间内、互不重叠（招牌挂在外墙上不参与；椅子和自己那张桌子本来就塞在桌下，不算重叠）
     inner_items = [f for f in items if f["type"] != "sign"]
